@@ -1,0 +1,25 @@
+strata:
+  - { category: math,       domain: arithmetic,    weight: 0.10, min_records: 50000 }
+  - { category: math,       domain: algebra,       weight: 0.10, min_records: 50000 }
+  - { category: code,       domain: python,        weight: 0.20, min_records: 100000 }
+  - { category: code,       domain: javascript,    weight: 0.05, min_records: 25000 }
+  - { category: devops,     domain: ci-cd,         weight: 0.10, min_records: 50000 }
+  - { category: devops,     domain: containers,    weight: 0.05, min_records: 25000 }
+  - { category: system,     domain: design,        weight: 0.10, min_records: 50000 }
+  - { category: security,   domain: web,           weight: 0.05, min_records: 25000 }
+  - { category: reasoning,  domain: logic,         weight: 0.10, min_records: 50000 }
+  - { category: tool,       domain: http,          weight: 0.10, min_records: 50000 }
+  - { category: tool,       domain: shell,         weight: 0.05, min_records: 25000 }
+
+models:
+  min_share_per_batch:
+    - qwen2.5-3b-instruct: 1
+    - phi-3.5-mini-instruct: 1
+    - gemma-2-2b-it: 0            # gemma is optional; allowed to be 0
+  max_share_per_batch:
+    - qwen2.5-3b-instruct: 0.6
+    - phi-3.5-mini-instruct: 0.6
+    - gemma-2-2b-it: 0.4
+
+paraphrase_rate: 0.05            # fraction of tasks re-prompted in 2-3 phrasings
+counterfactual_min_runs: 2       # times a claim is re-generated before being trusted

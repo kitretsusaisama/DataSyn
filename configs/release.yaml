@@ -1,0 +1,21 @@
+thresholds:
+  validator_pass_rate: 0.95
+  dup_rate: 0.05
+  judge_p50_quality: 4.0
+  eval_lift_min_suites: 2
+  coverage_cvm_max: 0.30
+  refusal_rate_max: 0.02
+  difficulty_kappa_min: 0.4
+  chaos_window_runs: 8            # all green in last 8 weekly runs
+  chaos_max_age_days: 14
+license_allowlist: [apache-2.0, mit, qwen-pp, public-domain]
+denied_license_flags: [gemma-tou]
+required_artifacts:
+  - merged_model
+  - data_quality_card
+  - eval_card
+  - LICENSES.md
+  - MODEL_CARD.md
+  - DATA_CARD.md
+  - SIGNATURES.md
+signatures_required: 2

@@ -1,0 +1,46 @@
+{
+  "title": "dataSyn worker health",
+  "uid": "dataSyn-worker-health",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Records emitted / min",
+      "targets": [
+        { "expr": "sum(rate(dataSyn_records_emitted_total[1m])) * 60" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Dedup drop rate",
+      "targets": [
+        { "expr": "sum(rate(dataSyn_records_dedup_dropped_total[5m])) / sum(rate(dataSyn_records_emitted_total[5m]))" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Validation failure rate",
+      "targets": [
+        { "expr": "sum(rate(dataSyn_records_validation_failed_total[5m])) / sum(rate(dataSyn_records_attempted_total[5m]))" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Circuit breaker state",
+      "targets": [
+        { "expr": "dataSyn_circuit_state" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 }
+    }
+  ]
+}

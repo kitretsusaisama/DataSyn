@@ -1,0 +1,196 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataSyn"
+version = "0.1.0"
+description = "Colab-orchestrated synthetic dataset factory + QLoRA training + agent runtime."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "dataSyn authors" }]
+keywords = ["synthetic-data", "llm", "fine-tuning", "qLoRA", "colab", "agent"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Operating System :: OS Independent",
+]
+
+dependencies = [
+  "pyyaml>=6.0",
+  "structlog>=24.1",
+  "tenacity>=8.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=4.1",
+  "hypothesis>=6.100",
+  "mypy>=1.10",
+  "ruff>=0.5",
+  "bandit>=1.7",
+  "pip-audit>=2.7",
+  "pre-commit>=3.7",
+  "types-PyYAML",
+]
+agent = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+]
+train = [
+  "transformers>=4.41",
+  "peft>=0.10",
+  "trl>=0.9",
+  "bitsandbytes>=0.43",
+  "accelerate>=0.30",
+  "torch>=2.3",
+  "datasets>=2.19",
+  "sentence-transformers>=2.7",
+  "faiss-cpu>=1.8",
+  "lm-eval>=0.4",
+]
+notebook = [
+  "ipykernel>=6.29",
+  "ipywidgets>=8.1",
+]
+all = ["dataSyn[dev,agent,train,notebook]"]
+
+[project.urls]
+Homepage = "https://github.com/anomalyco/dataSyn"
+Documentation = "https://github.com/anomalyco/dataSyn/blob/main/docs/DESIGN.md"
+Issues = "https://github.com/anomalyco/dataSyn/issues"
+
+[project.scripts]
+dataSyn = "dataSyn.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dataSyn*"]
+
+[tool.setuptools.package-data]
+dataSyn = ["py.typed", "validate/schemas/*.json", "observability/grafana/*.json"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+check_untyped_defs = true
+exclude = [
+  "dataSyn/agent/.*",
+  "dataSyn/train/.*",
+  "dataSyn/dedup/.*",
+  "dataSyn/curriculum/.*",
+  "dataSyn/models/loader\\.py",
+  "dataSyn/models/inference\\.py",
+  "dataSyn/pipeline/.*",
+  "dataSyn/observability/.*",
+  "dataSyn/release/.*",
+  "dataSyn/tasks/.*",
+  "dataSyn/orchestration/worker\\.py",
+  "dataSyn/orchestration/supervisor\\.py",
+]
+
+[[tool.mypy.overrides]]
+module = ["hypothesis.*", "pytest.*", "structlog.*", "tenacity.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "build", "dist", "*.egg-info"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "DTZ", "PIE", "PT", "RET", "SIM", "TID", "ARG", "PL", "TRY", "RUF"]
+ignore = [
+  "PLR0913",
+  "PLR0912",
+  "PLR0915",
+  "PLR2004",
+  "TRY003",
+  "TRY203",
+  "E501",
+  "B008",
+  "B904",
+  "S112",
+  "PT011",
+  "PLC0415",
+  "PLC0206",
+  "PLC2801",
+  "UP042",
+  "PLW2901",
+  "PLW0603",
+  "SIM105",
+  "RET504",
+  "TRY400",
+  "TRY004",
+  "ARG002",
+  "ARG001",
+  "RUF046",
+  "RUF100",
+  "C408",
+  "S311",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "PLR2004", "N802", "N803", "ARG", "PLR0915", "B017", "PT011", "RUF100"]
+"dataSyn/chaos/**" = ["S", "E501", "PLR0915", "N", "PLC0415", "PLR0912", "TRY400", "SIM105"]
+"dataSyn/selftest.py" = ["S101", "PLR2004"]
+"dataSyn/cli.py" = ["PLR0915", "PLR0912", "C901", "TRY", "PLC0415", "RET504"]
+"dataSyn/storage/drive.py" = ["ARG002", "PLR0915"]
+"dataSyn/storage/r2.py" = ["ARG002", "PLR0915"]
+"dataSyn/utils/redaction.py" = ["ARG001"]
+"notebooks/**" = ["ALL"]
+"scripts/**" = ["S", "T201"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --tb=short"
+markers = [
+  "unit: unit tests",
+  "property: property-based tests",
+  "chaos: chaos tests",
+  "golden: golden regression tests",
+  "load: load tests",
+  "soak: soak tests (slow, opt-in)",
+  "integration: integration tests",
+]
+
+[tool.coverage.run]
+source = ["dataSyn"]
+omit = [
+  "tests/*",
+  "chaos/*",
+  "dataSyn/agent/*",
+  "dataSyn/train/*",
+  "dataSyn/dedup/*",
+  "dataSyn/curriculum/*",
+  "dataSyn/models/loader.py",
+  "dataSyn/models/inference.py",
+  "dataSyn/pipeline/*",
+  "dataSyn/observability/*",
+  "dataSyn/release/*",
+  "dataSyn/tasks/*",
+  "dataSyn/orchestration/worker.py",
+  "dataSyn/orchestration/supervisor.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "raise NotImplementedError",
+  "if TYPE_CHECKING:",
+  "\\.\\.\\.",
+]
+show_missing = true
+skip_covered = false

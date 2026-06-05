@@ -1,0 +1,19 @@
+id: phi-3.5-mini-instruct
+hf_repo: microsoft/Phi-3.5-mini-instruct
+role: [answer, critic]
+license: mit
+context_length: 4096
+vram_gb: 4
+dtype: bfloat16
+quantization: 4bit
+revision: pinned-at-install
+loader:
+  trust_remote_code: true
+  attn_implementation: eager
+generation:
+  default_temperature: 0.6
+  default_top_p: 0.95
+  default_max_new_tokens: 384
+self_test:
+  smoke_prompt: "2 + 2 equals"
+  expected_substring: "4"

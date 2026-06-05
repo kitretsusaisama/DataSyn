@@ -1,0 +1,70 @@
+storage:
+  backend: fake               # fake | drive | r2
+  root: dataSyn
+  mirror: null                # optional second backend for redundancy
+models:
+  answer: [qwen2.5-3b-instruct, phi-3.5-mini-instruct, gemma-2-2b-it]
+  critic: [phi-3.5-mini-instruct]
+  judge:  [qwen2.5-3b-instruct]
+pipeline:
+  steps: [answer, critique, verifier]
+  debate:
+    enabled: false
+    max_rounds: 2
+  max_new_tokens: 384
+  temperature: 0.7
+  top_p: 0.95
+  seed: 42
+validation:
+  min_answer_chars: 20
+  max_repeat_ngram: 3
+  schema_strict: true
+  reject_placeholders: true
+dedup:
+  enabled: true
+  threshold: 0.93
+  model: sentence-transformers/all-MiniLM-L6-v2
+  cluster_cap:
+    enabled: true
+    min_floor: 100
+orchestration:
+  batch_size: 100
+  checkpoint_every: 50
+  lock_ttl_s: 1800
+  stale_heartbeat_s: 300
+  journal:
+    local_path: .dataSyn/journal.jsonl
+    remote_prefix: journals
+control:
+  state: RUN
+  poll_interval_s: 5
+audit:
+  cadence:
+    bias: weekly
+    drift: nightly
+    license: on_release
+  thresholds:
+    coverage_cvm_max: 0.30
+    model_entropy_min: 0.8            # fraction of max entropy
+    refusal_rate_max: 0.02
+    difficulty_kappa_min: 0.4
+release:
+  thresholds:
+    validator_pass_rate: 0.95
+    dup_rate: 0.05
+    judge_p50_quality: 4.0
+    eval_lift_min_suites: 2
+    coverage_cvm_max: 0.30
+    refusal_rate_max: 0.02
+  license_allowlist: [apache-2.0, mit, qwen-pp, public-domain]
+  denied_license_flags: [gemma-tou]
+logging:
+  level: INFO
+  json: true
+  redact_secrets: true
+  redact_pii: true
+  line_rate_cap_per_s: 100
+observability:
+  metrics_enabled: true
+  metrics_port: 9090
+  traces_enabled: false

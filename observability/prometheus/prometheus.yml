@@ -1,0 +1,12 @@
+# dataSyn Prometheus scrape config (Phase 1+).
+# Drop this into your prometheus.yml under `scrape_configs:`.
+
+scrape_configs:
+  - job_name: "dataSyn_worker"
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["localhost:9100"]
+        labels:
+          service: dataSyn
+          component: worker

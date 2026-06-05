@@ -1,0 +1,30 @@
+# Phase 0+ chaos suite.
+# Run with: python -m dataSyn chaos run --suite phase0
+
+scenarios:
+  - name: kill_during_write
+    description: >
+      Worker process is killed mid-write. On restart, the journal must
+      replay and either complete or skip already-written records.
+    expected: passes
+  - name: two_workers_same_batch
+    description: >
+      Two workers attempt to claim the same batch. Exactly one must win;
+      the other must retry or move on without duplicate writes.
+    expected: passes
+  - name: clock_skew
+    description: >
+      Manifest lease timestamps are skewed across workers. Reclaim must
+      not false-positive on active leases.
+    expected: passes
+  - name: network_partition
+    description: >
+      Worker is partitioned from storage for N seconds, then reconnects.
+      Journal must remain consistent and complete the batch.
+    expected: passes
+  - name: circuit_breaker_trip
+    description: >
+      Downstream failures trip the circuit breaker. Calls are rejected
+      for the cooldown window, then a single half-open probe succeeds
+      and the breaker closes.
+    expected: passes

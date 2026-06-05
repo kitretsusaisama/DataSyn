@@ -1,0 +1,5 @@
+state: RUN                    # RUN | PAUSE | DRAIN
+updated_at: null
+updated_by: null
+reason: null
+poll_interval_s: 5
