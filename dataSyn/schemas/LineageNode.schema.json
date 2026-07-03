@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "description": "A node in the provenance graph.",
+  "properties": {
+    "created_at": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "record",
+        "batch",
+        "manifest",
+        "release",
+        "model",
+        "template",
+        "dataset"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "sha256",
+    "created_at"
+  ],
+  "title": "LineageNode",
+  "type": "object"
+}

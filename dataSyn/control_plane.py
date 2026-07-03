@@ -93,6 +93,36 @@ class ShouldStop(Enum):
     PAUSE = "PAUSE"
     DRAIN = "DRAIN"
 
+class ShutdownEvent:
+    """Process-wide cooperative shutdown flag.
+
+    Signal handlers set this; the control poller treats it as DRAIN. Workers
+    also wait on it directly when idling in PAUSE so SIGTERM does not have
+    to outlast the pause interval.
+    """
+
+    def __init__(self) -> None:
+        self._event = threading.Event()
+        self._reason: str = ""
+        self._lock = threading.Lock()
+
+    def is_set(self) -> bool:
+        return self._event.is_set()
+
+    def set(self, *, reason: str = "") -> None:
+        with self._lock:
+            if not self._event.is_set():
+                self._reason = reason or self._reason
+            self._event.set()
+
+    def wait(self, timeout: float | None = None) -> bool:
+        return self._event.wait(timeout)
+
+    @property
+    def reason(self) -> str:
+        with self._lock:
+            return self._reason
+
 
 class ControlPoller:
     """Polls the control state at a configurable interval.
@@ -101,9 +131,16 @@ class ControlPoller:
     PAUSE → caller idles. DRAIN → caller exits cleanly.
     """
 
-    def __init__(self, storage: Storage, *, poll_interval_s: float = 5.0) -> None:
+    def __init__(
+        self,
+        storage: Storage,
+        *,
+        poll_interval_s: float = 5.0,
+        shutdown: ShutdownEvent | None = None,
+    ) -> None:
         self._storage = storage
         self._poll_interval_s = poll_interval_s
+        self._shutdown = shutdown
         self._last_check = 0.0
         self._cached: ControlSnapshot | None = None
         self._lock = threading.Lock()
@@ -117,6 +154,10 @@ class ControlPoller:
             return self._cached
 
     def check(self) -> ShouldStop:
+        # Shutdown (signal) takes precedence over stored state. Once set, the
+        # caller treats every check as DRAIN and exits cleanly.
+        if self._shutdown is not None and self._shutdown.is_set():
+            return ShouldStop.DRAIN
         snap = self.current()
         if snap.state == ControlState.PAUSE:
             return ShouldStop.PAUSE

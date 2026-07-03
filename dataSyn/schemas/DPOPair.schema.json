@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "A single chosen/rejected pair for DPO.",
+  "properties": {
+    "chosen": {
+      "title": "Chosen",
+      "type": "string"
+    },
+    "l3_score_chosen": {
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "L3 Score Chosen",
+      "type": "number"
+    },
+    "l3_score_rejected": {
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "L3 Score Rejected",
+      "type": "number"
+    },
+    "record_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "rejected": {
+      "title": "Rejected",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "chosen",
+    "rejected",
+    "l3_score_chosen",
+    "l3_score_rejected"
+  ],
+  "title": "DPOPair",
+  "type": "object"
+}

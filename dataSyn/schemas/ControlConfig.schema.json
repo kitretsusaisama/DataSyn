@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "poll_interval_s": {
+      "default": 5,
+      "minimum": 1,
+      "title": "Poll Interval S",
+      "type": "integer"
+    },
+    "state": {
+      "default": "RUN",
+      "enum": [
+        "RUN",
+        "PAUSE",
+        "DRAIN"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "title": "ControlConfig",
+  "type": "object"
+}

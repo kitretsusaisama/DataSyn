@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "api_bearer_token_secret": {
+      "default": "api.bearer_token",
+      "title": "Api Bearer Token Secret",
+      "type": "string"
+    },
+    "max_steps": {
+      "default": 32,
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Max Steps",
+      "type": "integer"
+    },
+    "planner_endpoint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Planner Endpoint"
+    },
+    "planner_model_id": {
+      "default": "qwen2.5-3b-instruct",
+      "title": "Planner Model Id",
+      "type": "string"
+    },
+    "sandbox_dir": {
+      "default": ".dataSyn/sandbox",
+      "title": "Sandbox Dir",
+      "type": "string"
+    },
+    "verifier_endpoint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verifier Endpoint"
+    },
+    "verifier_model_id": {
+      "default": "phi-3.5-mini-instruct",
+      "title": "Verifier Model Id",
+      "type": "string"
+    }
+  },
+  "title": "AgentConfig",
+  "type": "object"
+}

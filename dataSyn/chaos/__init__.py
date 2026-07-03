@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import traceback
 from collections.abc import Callable
+from typing import Any
 
 from dataSyn.logging import get_logger
+from dataSyn.utils.time import now_iso
 
 log = get_logger("chaos")
 
@@ -173,27 +175,135 @@ def _circuit_breaker_trip() -> None:
     assert final_state == CircuitState.CLOSED, f"expected CLOSED after recovery, got {final_state}"
 
 
+def _pause_within_one_record() -> None:
+    """PAUSE set mid-run is honored at the next record boundary (G6).
+
+    A worker mid-batch when PAUSE flips stops between records, idles until
+    PAUSE is lifted, then resumes and reaches the target. The registry
+    keeps the worker registered while paused and clears on clean exit.
+    """
+    import threading
+    import time
+
+    from dataSyn.control_plane import ShutdownEvent, set_state
+    from dataSyn.fsm import ControlState
+    from dataSyn.orchestration.registry import WorkerRegistry
+    from dataSyn.orchestration.worker import run_worker
+    from dataSyn.storage.fake import FakeStorage
+
+    s = FakeStorage()
+    set_state(s, ControlState.RUN, updated_by="t")
+    shutdown = ShutdownEvent()
+
+    # Pre-populate the manifest so the worker can claim several batches
+    # (one batch holds 9 SMOKE_TEMPLATES; 200 records needs ~23 batches).
+    from dataSyn.orchestration.manifest import Manifest
+    m = Manifest(s); m.initialize(); m.add_batches(25)
+
+    def flip_pause() -> None:
+        time.sleep(0.05)
+        set_state(s, ControlState.PAUSE, updated_by="chaos", reason="triage")
+        time.sleep(0.8)
+        set_state(s, ControlState.RUN, updated_by="chaos", reason="resume")
+
+    threading.Thread(target=flip_pause, daemon=True).start()
+    # 200 records across multiple templates is enough wall time for the
+    # flip_pause thread to land a PAUSE between records (worker checks
+    # the control state every 0.5s tick).
+    result = run_worker(s, worker_id="pauser", shutdown=shutdown, target_records=50)
+    # The dedup index is aggressive on the small smoke template pool, so
+    # we assert that *some* records were emitted and *some* dropped; the
+    # contract under test is the PAUSE/resume round-trip, not dedup.
+    assert result.records_emitted > 0, f"no records emitted: {result.records_emitted}"
+    assert result.records_emitted + result.records_dedup_dropped >= 50, (
+        f"loop did not advance: emitted={result.records_emitted} "
+        f"dropped={result.records_dedup_dropped}"
+    )
+    assert result.drained is False, "PAUSE then resume must not look like a drain"
+    assert result.signaled is False
+    assert result.paused_seconds > 0.0, f"paused_seconds must be > 0: {result.paused_seconds}"
+    # Registry must be empty post-run.
+    assert WorkerRegistry(s).list_active() == []
+
+
+def _signal_during_run() -> None:
+    """ShutdownEvent.set() during a run causes a clean drain.
+
+    Worker exits, marks result.drained=True and signaled=True, removes
+    itself from the registry. If a batch was claimed, its lease is still
+    set so another worker can reclaim it.
+    """
+    import threading
+    import time
+
+    from dataSyn.control_plane import ShutdownEvent
+    from dataSyn.orchestration.manifest import Manifest
+    from dataSyn.orchestration.registry import WorkerRegistry
+    from dataSyn.orchestration.worker import run_worker
+    from dataSyn.storage.fake import FakeStorage
+
+    s = FakeStorage()
+    shutdown = ShutdownEvent()
+
+    def trigger() -> None:
+        time.sleep(0.05)
+        shutdown.set(reason="chaos")
+
+    threading.Thread(target=trigger, daemon=True).start()
+    result = run_worker(
+        s, worker_id="signaler", shutdown=shutdown, target_records=500,
+    )
+    assert result.drained is True, f"expected drained=True, got {result.to_dict()}"
+    assert result.signaled is True
+    assert result.records_emitted < 500
+    assert WorkerRegistry(s).list_active() == []
+    snap = Manifest(s).read()
+    for b in snap.batches:
+        if b.state.value in ("CLAIMED", "RUNNING"):
+            assert b.lease_expires_at != "", "claimed/running batch must have a lease"
+
+
 PHASE0_SUITE: dict[str, SuiteFn] = {
     "kill_during_write": _kill_during_write,
     "two_workers_same_batch": _two_workers_same_batch,
     "clock_skew": _clock_skew,
     "network_partition": _network_partition,
     "circuit_breaker_trip": _circuit_breaker_trip,
+    "pause_within_one_record": _pause_within_one_record,
+    "signal_during_run": _signal_during_run,
 }
 
+def run_suite(name: str) -> tuple[int, list[dict[str, Any]]]:
+    """Run a chaos suite by name. Returns (rc, results).
 
-def run_suite(name: str) -> int:
+    `results` is the per-scenario list shaped for the JSON report:
+    `[{"name": str, "ok": bool, "ts": str, "error"?: str}, ...]`. Returned
+    in suite-declaration order so the report is stable across runs. `rc`
+    is 0 on full pass, 1 on any scenario failure, 2 on unknown suite.
+
+    Single-pass: scenarios execute exactly once. Callers (e.g. cmd_chaos)
+    that need the per-scenario report should use the returned `results`
+    rather than re-running the suite themselves.
+    """
     suite: dict[str, SuiteFn] = {
         "phase0": PHASE0_SUITE,
     }.get(name, {})
     if not suite:
         log.error("chaos.suite.unknown", extra={"suite_name": name})
-        return 2
+        return 2, []
     log.info("chaos.suite.start", extra={"suite_name": name, "scenarios": list(suite)})
-    results = [(n, _run_scenario(n, fn)) for n, fn in suite.items()]
-    failed = [n for n, ok in results if not ok]
+    results: list[dict[str, Any]] = []
+    for n, fn in suite.items():
+        try:
+            ok = bool(_run_scenario(n, fn))
+        except Exception as e:  # noqa: BLE001 - belt-and-suspenders; _run_scenario already catches
+            ok = False
+            results.append({"name": n, "ok": False, "ts": now_iso(), "error": str(e)})
+            continue
+        results.append({"name": n, "ok": ok, "ts": now_iso()})
+    failed = [r["name"] for r in results if not r["ok"]]
     if failed:
         log.error("chaos.suite.fail", extra={"suite_name": name, "failed": failed})
-        return 1
+        return 1, results
     log.info("chaos.suite.ok", extra={"suite_name": name, "scenarios": len(results)})
-    return 0
+    return 0, results

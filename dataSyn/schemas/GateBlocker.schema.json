@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "A release-gate blocker.",
+  "properties": {
+    "check": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Check",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "check",
+    "severity",
+    "message"
+  ],
+  "title": "GateBlocker",
+  "type": "object"
+}

@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "Verdict": {
+      "additionalProperties": false,
+      "description": "The verifier's per-claim verdict.",
+      "properties": {
+        "claim": {
+          "title": "Claim",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "supported": {
+          "title": "Supported",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "claim",
+        "evidence",
+        "supported",
+        "confidence"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A single step of an agent's memory.",
+  "properties": {
+    "content": {
+      "maxLength": 200000,
+      "title": "Content",
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "user",
+        "planner",
+        "tool",
+        "verifier",
+        "system"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "run_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "span_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Span Id"
+    },
+    "step": {
+      "maximum": 1048576,
+      "minimum": 0,
+      "title": "Step",
+      "type": "integer"
+    },
+    "tool_call": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tool Call"
+    },
+    "tool_result": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tool Result"
+    },
+    "ts": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Ts",
+      "type": "string"
+    },
+    "verifier_verdict": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Verdict"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "run_id",
+    "step",
+    "role",
+    "content",
+    "ts"
+  ],
+  "title": "MemoryTrace",
+  "type": "object"
+}

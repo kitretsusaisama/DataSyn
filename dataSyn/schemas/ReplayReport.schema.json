@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "description": "Result of a single replay run. ``byte_identical`` is False if the\nhardware tolerance was exceeded (typical for floating-point matmul).",
+  "properties": {
+    "batch_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "byte_identical": {
+      "title": "Byte Identical",
+      "type": "boolean"
+    },
+    "divergence_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Divergence Rate",
+      "type": "number"
+    },
+    "per_record_diff": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "maxProperties": 10000,
+      "title": "Per Record Diff",
+      "type": "object"
+    },
+    "records": {
+      "minimum": 0,
+      "title": "Records",
+      "type": "integer"
+    },
+    "wallclock_s": {
+      "minimum": 0.0,
+      "title": "Wallclock S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "batch_id",
+    "records",
+    "divergence_rate",
+    "byte_identical",
+    "wallclock_s"
+  ],
+  "title": "ReplayReport",
+  "type": "object"
+}

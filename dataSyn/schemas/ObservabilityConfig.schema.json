@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "metrics_enabled": {
+      "default": true,
+      "title": "Metrics Enabled",
+      "type": "boolean"
+    },
+    "metrics_port": {
+      "default": 9090,
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Metrics Port",
+      "type": "integer"
+    },
+    "trace_endpoint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Endpoint"
+    },
+    "trace_exporter": {
+      "default": "otlp",
+      "enum": [
+        "otlp",
+        "console",
+        "none"
+      ],
+      "title": "Trace Exporter",
+      "type": "string"
+    },
+    "trace_sample_ratio": {
+      "default": 0.1,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Trace Sample Ratio",
+      "type": "number"
+    },
+    "traces_enabled": {
+      "default": true,
+      "title": "Traces Enabled",
+      "type": "boolean"
+    }
+  },
+  "title": "ObservabilityConfig",
+  "type": "object"
+}

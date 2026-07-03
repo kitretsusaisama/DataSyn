@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "description": "An edge in the provenance graph.",
+  "properties": {
+    "dst": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Dst",
+      "type": "string"
+    },
+    "relation": {
+      "enum": [
+        "generated_by",
+        "part_of",
+        "released_as",
+        "trained_on",
+        "evaluated_by",
+        "deduped_against"
+      ],
+      "title": "Relation",
+      "type": "string"
+    },
+    "src": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Src",
+      "type": "string"
+    }
+  },
+  "required": [
+    "src",
+    "dst",
+    "relation"
+  ],
+  "title": "LineageEdge",
+  "type": "object"
+}

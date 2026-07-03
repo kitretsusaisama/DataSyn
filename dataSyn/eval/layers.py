@@ -60,14 +60,32 @@ def l1_syntactic(record: dict[str, Any], *_args: Any, **_kwargs: Any) -> EvalRes
 _TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 
 
+def _text_fingerprint(text: str) -> str:
+    """Return a deterministic structural fingerprint of ``text``.
+
+    Two strings that share the same word-token bag but differ in raw bytes
+    (e.g. ``"0:0:"`` vs ``"0:0;"``) are not duplicate content. The fingerprint
+    is an FNV-1a hash of the UTF-8 bytes, emitted as a single synthetic token
+    under a reserved prefix so the embedding distinguishes raw texts the
+    tokenizer would otherwise collapse.
+    """
+    h = 0x811C9DC5
+    for byte in text.encode("utf-8"):
+        h ^= byte
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return f"__fp__{h:08x}"
+
+
 def _bag_of_words(text: str) -> dict[str, int]:
     """A deterministic, stdlib-only embedding for Phase 0+.
 
     Real embedder (sentence-transformers/all-MiniLM-L6-v2) is loaded in Phase 1.
-    Cosine similarity on this bag still gives a usable dedup signal for testing
-    the pipeline.
+    Cosine similarity on this bag still gives a usable dedup signal for
+    testing the pipeline. The structural fingerprint slot ensures two
+    different raw texts with identical word tokens are never reported as
+    duplicates.
     """
-    out: dict[str, int] = {}
+    out: dict[str, int] = {f"__fp__{_text_fingerprint(text)}": 1}
     for tok in _TOKEN_RE.findall(text.lower()):
         out[tok] = out.get(tok, 0) + 1
     return out

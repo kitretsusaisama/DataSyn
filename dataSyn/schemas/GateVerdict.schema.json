@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "GateBlocker": {
+      "additionalProperties": false,
+      "description": "A release-gate blocker.",
+      "properties": {
+        "check": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Check",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check",
+        "severity",
+        "message"
+      ],
+      "title": "GateBlocker",
+      "type": "object"
+    },
+    "GateCheck": {
+      "additionalProperties": false,
+      "description": "A single check in the release gate.",
+      "properties": {
+        "comparator": {
+          "enum": [
+            ">=",
+            "<=",
+            "==",
+            ">",
+            "<"
+          ],
+          "title": "Comparator",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "ok",
+        "observed",
+        "threshold",
+        "comparator"
+      ],
+      "title": "GateCheck",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The full release-gate verdict. A release is published iff ``ok``.",
+  "properties": {
+    "blockers": {
+      "items": {
+        "$ref": "#/$defs/GateBlocker"
+      },
+      "maxItems": 64,
+      "title": "Blockers",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/GateCheck"
+      },
+      "maxItems": 64,
+      "title": "Checks",
+      "type": "array"
+    },
+    "decided_at": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Decided At",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "version": {
+      "maxLength": 32,
+      "minLength": 1,
+      "pattern": "^v\\d+\\.\\d+\\.\\d+(-[a-z0-9.]+)?$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "ok",
+    "decided_at"
+  ],
+  "title": "GateVerdict",
+  "type": "object"
+}

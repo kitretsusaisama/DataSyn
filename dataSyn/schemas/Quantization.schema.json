@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "Quantization mode for a loaded model.",
+  "properties": {
+    "value": {
+      "enum": [
+        "none",
+        "int4",
+        "int8"
+      ],
+      "title": "Value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "value"
+  ],
+  "title": "Quantization",
+  "type": "object"
+}

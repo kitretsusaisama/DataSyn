@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "License tag for a record. Enforced at load time by ``dataSyn.license``.",
+  "properties": {
+    "flags": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Flags",
+      "type": "array"
+    },
+    "source": {
+      "default": "model",
+      "maxLength": 64,
+      "title": "Source",
+      "type": "string"
+    },
+    "spdx_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Spdx Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "spdx_id"
+  ],
+  "title": "License",
+  "type": "object"
+}

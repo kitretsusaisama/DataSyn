@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "description": "The role of a model in the agent runtime.",
+  "properties": {
+    "value": {
+      "enum": [
+        "planner",
+        "verifier",
+        "executor",
+        "summarizer"
+      ],
+      "title": "Value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "value"
+  ],
+  "title": "AgentRole",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+name: cyc
+steps:
+- depends_on:
+  - b
+  kind: answer
+  name: a
+- depends_on:
+  - a
+  kind: answer
+  name: b
+version: 1

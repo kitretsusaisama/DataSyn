@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "description": "Persisted PEFT LoRA config.",
+  "properties": {
+    "alpha": {
+      "maximum": 512,
+      "minimum": 1,
+      "title": "Alpha",
+      "type": "integer"
+    },
+    "bias": {
+      "default": "none",
+      "enum": [
+        "none",
+        "all",
+        "lora_only"
+      ],
+      "title": "Bias",
+      "type": "string"
+    },
+    "lora_dropout": {
+      "default": 0.05,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Lora Dropout",
+      "type": "number"
+    },
+    "r": {
+      "maximum": 256,
+      "minimum": 1,
+      "title": "R",
+      "type": "integer"
+    },
+    "target_modules": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Target Modules",
+      "type": "array"
+    },
+    "task_type": {
+      "const": "CAUSAL_LM",
+      "default": "CAUSAL_LM",
+      "title": "Task Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "r",
+    "alpha",
+    "target_modules"
+  ],
+  "title": "LoraConfigDump",
+  "type": "object"
+}

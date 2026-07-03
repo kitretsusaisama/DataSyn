@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "Per-record difficulty. Used by curriculum sampling.",
+  "properties": {
+    "components": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "maxProperties": 16,
+      "title": "Components",
+      "type": "object"
+    },
+    "kappa": {
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Kappa",
+      "type": "number"
+    },
+    "label": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "Label",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kappa",
+    "label"
+  ],
+  "title": "DifficultyLabel",
+  "type": "object"
+}

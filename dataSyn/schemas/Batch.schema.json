@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "BatchState": {
+      "enum": [
+        "PENDING",
+        "CLAIMED",
+        "RUNNING",
+        "DONE",
+        "FAILED",
+        "POISONED"
+      ],
+      "title": "BatchState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A single batch in the manifest. Mirrors ``dataSyn.orchestration.manifest.Batch``.\n\nThe on-disk format is identical to the existing dict shape so the\n``Manifest`` implementation can use ``Batch.model_validate`` as a strict\ngate.",
+  "properties": {
+    "attempt": {
+      "default": 0,
+      "maximum": 65536,
+      "minimum": 0,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "created_at": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Created At",
+      "type": "string"
+    },
+    "error": {
+      "default": "",
+      "title": "Error",
+      "type": "string"
+    },
+    "heartbeat_at": {
+      "default": "",
+      "title": "Heartbeat At",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^batch_[0-9a-f]{8,64}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "lease_expires_at": {
+      "default": "",
+      "title": "Lease Expires At",
+      "type": "string"
+    },
+    "owner": {
+      "default": "",
+      "title": "Owner",
+      "type": "string"
+    },
+    "records_done": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Records Done",
+      "type": "integer"
+    },
+    "records_total": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Records Total",
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "#/$defs/BatchState"
+    },
+    "updated_at": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "state",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "Batch",
+  "type": "object"
+}

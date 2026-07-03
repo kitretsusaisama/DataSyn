@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "Running cost ledger per model. Blocked by the release gate if\n``cost_usd_total > budget_usd``.",
+  "properties": {
+    "blocked": {
+      "default": false,
+      "title": "Blocked",
+      "type": "boolean"
+    },
+    "budget_usd": {
+      "default": 100.0,
+      "minimum": 0.0,
+      "title": "Budget Usd",
+      "type": "number"
+    },
+    "cost_usd_total": {
+      "default": 0.0,
+      "minimum": 0.0,
+      "title": "Cost Usd Total",
+      "type": "number"
+    },
+    "per_model": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "maxProperties": 64,
+      "title": "Per Model",
+      "type": "object"
+    }
+  },
+  "title": "CostLedger",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "Computation dtype for a loaded model.",
+  "properties": {
+    "value": {
+      "enum": [
+        "float32",
+        "float16",
+        "bfloat16"
+      ],
+      "title": "Value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "value"
+  ],
+  "title": "DType",
+  "type": "object"
+}

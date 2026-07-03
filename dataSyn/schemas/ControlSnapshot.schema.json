@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "ControlState": {
+      "enum": [
+        "RUN",
+        "PAUSE",
+        "DRAIN"
+      ],
+      "title": "ControlState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The control plane's current state. Mirrors ``ControlSnapshot``.",
+  "properties": {
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/ControlState"
+    },
+    "updated_at": {
+      "default": "",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "updated_by": {
+      "default": "",
+      "title": "Updated By",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "state",
+    "version"
+  ],
+  "title": "ControlSnapshot",
+  "type": "object"
+}

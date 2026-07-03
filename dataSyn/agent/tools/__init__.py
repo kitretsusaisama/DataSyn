@@ -1,22 +1,17 @@
-"""Tool protocol. Implemented in Phase 5."""
+"""Agent tools.
 
+The implementation lives in ``dataSyn.agent.tools.registry``. The
+per-tool files (shell, python, http, github, files, search) were
+Phase 0+ stubs; the new ``ToolRegistry`` unifies them with the sandbox
+envelope and the per-tool implementations live as private factory
+functions inside ``registry.py``.
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from dataSyn.agent.tools.registry import (
+    SANDBOX_DIR,
+    Tool,
+    ToolRegistry,
+)
 
-
-@dataclass(frozen=True)
-class ToolResult:
-    ok: bool
-    output: str
-    error: str = ""
-
-
-@runtime_checkable
-class Tool(Protocol):
-    name: str
-    description: str
-    json_schema: dict[str, Any]
-
-    def run(self, args: dict[str, Any]) -> ToolResult: ...
+__all__ = ["SANDBOX_DIR", "Tool", "ToolRegistry"]

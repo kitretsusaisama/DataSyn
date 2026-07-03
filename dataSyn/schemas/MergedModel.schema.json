@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "Output of ``dataSyn.train.merge``.",
+  "properties": {
+    "format": {
+      "enum": [
+        "fp16",
+        "bf16",
+        "gguf",
+        "int4"
+      ],
+      "title": "Format",
+      "type": "string"
+    },
+    "path": {
+      "title": "Path",
+      "type": "string"
+    },
+    "sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "sha256",
+    "size_bytes"
+  ],
+  "title": "MergedModel",
+  "type": "object"
+}

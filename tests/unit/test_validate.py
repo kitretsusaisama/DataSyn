@@ -95,3 +95,59 @@ def test_sft_record_validates() -> None:
         "degraded": False, "created_at": "2026-06-01T00:00:00Z", "generator_version": "0.1.0",
     }
     assert validate_record(rec).ok
+
+
+# ---------------------------------------------------------------------------
+# Lazy schema materialization (see dataSyn/validate/schemas.py tail)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def clean_schemas_dir():
+    """Snapshot the schemas dir, wipe its JSON files for the test, restore after."""
+    import importlib
+    import sys
+    from pathlib import Path
+
+    pkg_dir = Path(__file__).resolve().parents[2] / "dataSyn" / "validate" / "schemas"
+    json_files = sorted(pkg_dir.glob("*.json"))
+    # Move existing files aside.
+    backup = pkg_dir / "._backup_lazy_test"
+    backup.mkdir(exist_ok=True)
+    for f in json_files:
+        f.rename(backup / f.name)
+    # Drop the module from sys.modules so the import re-runs the lazy block.
+    had_module = "dataSyn.validate.schemas" in sys.modules
+    if had_module:
+        del sys.modules["dataSyn.validate.schemas"]
+    try:
+        yield pkg_dir
+    finally:
+        # Restore the original files.
+        for f in sorted(backup.glob("*.json")):
+            (pkg_dir / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+            f.unlink()
+        backup.rmdir()
+        # Re-import to refresh the module state for downstream tests.
+        if had_module:
+            del sys.modules["dataSyn.validate.schemas"]
+            importlib.import_module("dataSyn.validate.schemas")
+
+
+def test_schemas_materialize_on_import(clean_schemas_dir) -> None:
+    """Importing dataSyn.validate.schemas recreates the 6 JSON files."""
+    # Pre-condition: no JSON files in the dir.
+    assert not list(clean_schemas_dir.glob("*.json"))
+    # The import trigger.
+    import dataSyn.validate.schemas  # noqa: F401
+    produced = sorted(p.name for p in clean_schemas_dir.glob("*.json"))
+    assert produced == sorted(
+        ["sft.json", "cot.json", "critique.json", "debate.json", "tool.json", "code.json"]
+    )
+    # Each file is a valid JSON Schema.
+    import json
+    for name in produced:
+        doc = json.loads((clean_schemas_dir / name).read_text(encoding="utf-8"))
+        assert doc.get("type") == "object"
+        assert "required" in doc
+        assert "properties" in doc

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dataSyn critique record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "type",
+    "category",
+    "domain",
+    "difficulty",
+    "source_models",
+    "prompt_template_id",
+    "prompt_seed",
+    "license_flags",
+    "degraded",
+    "created_at",
+    "generator_version",
+    "question",
+    "answer",
+    "critique",
+    "improved_answer"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 8,
+      "pattern": "^[a-z]+_[0-9a-f]{16,}$"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "cot",
+        "sft",
+        "critique",
+        "debate",
+        "tool",
+        "code"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ]
+    },
+    "source_models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "prompt_template_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "license_flags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "generator_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "critique": {
+      "type": "string",
+      "minLength": 1
+    },
+    "improved_answer": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

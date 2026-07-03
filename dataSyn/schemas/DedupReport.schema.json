@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "description": "Result of a dedup sweep.",
+  "properties": {
+    "clusters": {
+      "minimum": 0,
+      "title": "Clusters",
+      "type": "integer"
+    },
+    "dropped_for_cap": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Dropped For Cap",
+      "type": "integer"
+    },
+    "duplicates": {
+      "minimum": 0,
+      "title": "Duplicates",
+      "type": "integer"
+    },
+    "shards": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Shards",
+      "type": "array"
+    },
+    "sweep_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_]+$",
+      "title": "Sweep Id",
+      "type": "string"
+    },
+    "sweep_seconds": {
+      "minimum": 0.0,
+      "title": "Sweep Seconds",
+      "type": "number"
+    },
+    "threshold": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "required": [
+    "sweep_id",
+    "clusters",
+    "duplicates",
+    "sweep_seconds",
+    "threshold"
+  ],
+  "title": "DedupReport",
+  "type": "object"
+}

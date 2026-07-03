@@ -1,0 +1,54 @@
+{
+  "audit": null,
+  "blockers": [],
+  "checks": [
+    {
+      "comparator": ">=",
+      "detail": "",
+      "name": "validator_pass_rate",
+      "observed": 1.0,
+      "ok": true,
+      "threshold": 0.95
+    },
+    {
+      "comparator": "<=",
+      "detail": "",
+      "name": "dup_rate",
+      "observed": 0.0,
+      "ok": true,
+      "threshold": 0.05
+    },
+    {
+      "comparator": "<=",
+      "detail": "",
+      "name": "coverage_cvm",
+      "observed": 0.0,
+      "ok": true,
+      "threshold": 0.3
+    },
+    {
+      "comparator": "<=",
+      "detail": "",
+      "name": "refusal_rate",
+      "observed": 0.0,
+      "ok": true,
+      "threshold": 0.02
+    },
+    {
+      "comparator": "<=",
+      "detail": "",
+      "name": "reproducibility",
+      "observed": 0.0,
+      "ok": true,
+      "threshold": 0.01
+    }
+  ],
+  "cost": null,
+  "decided_at": "2026-06-20T15:03:25.157913Z",
+  "dedup": null,
+  "eval": null,
+  "ok": true,
+  "provenance": null,
+  "replay": null,
+  "version": "v0.0.0"
+}

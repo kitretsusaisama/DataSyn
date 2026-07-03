@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "The lifecycle status of a journal entry. Mirrors the existing\n``JournalEntry.status`` string set: ``pending``, ``written``, ``failed``.",
+  "properties": {
+    "value": {
+      "enum": [
+        "pending",
+        "written",
+        "failed"
+      ],
+      "title": "Value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "value"
+  ],
+  "title": "JournalStatus",
+  "type": "object"
+}

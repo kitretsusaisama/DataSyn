@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from dataSyn.audit.bias import audit_bias, compare_reports
@@ -115,3 +117,74 @@ def test_quality_audit_l1_and_dedup() -> None:
     assert r.record_count == 4
     assert r.l1_pass_rate == pytest.approx(0.75, abs=1e-9)
     assert r.l2_dup_rate > 0
+
+
+# ---------------------------------------------------------------------------
+# CLI dispatcher tests (cmd_audit). Regression for the missing-arg crash
+# fixed when the function was refactored to two helpers.
+# ---------------------------------------------------------------------------
+
+
+def _ns(**kw):
+    """Build a minimal argparse.Namespace for cmd_audit tests."""
+    import argparse
+    base = {"audit_kind": "compare", "report_json": None, "baseline": None, "candidate": None, "input": None}
+    base.update(kw)
+    return argparse.Namespace(**base)
+
+
+def test_cmd_audit_compare_missing_args(tmp_path, capsys):
+    from dataSyn.cli import cmd_audit
+    rc = cmd_audit(_ns())
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "required" in err
+
+
+def test_cmd_audit_compare_missing_file(tmp_path, capsys):
+    from dataSyn.cli import cmd_audit
+    present = tmp_path / "present.json"
+    present.write_text("{}", encoding="utf-8")
+    rc = cmd_audit(_ns(baseline=str(tmp_path / "missing.json"), candidate=str(present)))
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "not found" in err
+
+
+def test_cmd_audit_compare_clean(tmp_path, capsys):
+    """Identical reports -> empty diff, exit 0, no regression fired."""
+    from dataSyn.audit.bias import audit_bias
+    from dataSyn.cli import cmd_audit
+    recs = [_rec(rid=f"r{i}") for i in range(3)]
+    rep = audit_bias(recs)
+    base = tmp_path / "b.json"
+    cand = tmp_path / "c.json"
+    base.write_text(rep.to_json(), encoding="utf-8")
+    cand.write_text(rep.to_json(), encoding="utf-8")
+    rc = cmd_audit(_ns(baseline=str(base), candidate=str(cand)))
+    assert rc == 0
+    out = capsys.readouterr().out.strip()
+    assert out in {"{}", ""}
+
+
+# ---------------------------------------------------------------------------
+# audit compare regression exit code (the one CLI test the refactor enabled)
+# ---------------------------------------------------------------------------
+
+
+def test_cmd_audit_compare_regression_exit_code(tmp_path: Path, capsys) -> None:
+    """A coverage_cvm increase above the configured threshold (0.30) must return rc=1."""
+    from dataSyn.audit.bias import BiasReport
+    from dataSyn.cli import cmd_audit
+
+    base = BiasReport(coverage_cvm=0.10, refusal_rate=0.01)
+    cand = BiasReport(coverage_cvm=0.50, refusal_rate=0.01)  # +0.40 > 0.30
+    base_p = tmp_path / "b.json"
+    cand_p = tmp_path / "c.json"
+    base_p.write_text(base.to_json(), encoding="utf-8")
+    cand_p.write_text(cand.to_json(), encoding="utf-8")
+    ns = _ns(baseline=str(base_p), candidate=str(cand_p))
+    rc = cmd_audit(ns)
+    assert rc == 1
+    err = capsys.readouterr().err
+    assert "REGRESSION" in err

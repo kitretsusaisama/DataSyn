@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "description": "Strict schema for an evaluator's result. Mirrors ``EvalResult``.\n\nThe existing dataclass (``dataSyn.eval.layers.EvalResult``) remains;\nthis strict model is the wire format and the L3/L4/L5/L6 return type.",
+  "properties": {
+    "extra": {
+      "additionalProperties": true,
+      "maxProperties": 64,
+      "title": "Extra",
+      "type": "object"
+    },
+    "layer": {
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "title": "Layer",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Reasons",
+      "type": "array"
+    },
+    "record_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "maximum": 5.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Score"
+    }
+  },
+  "required": [
+    "layer",
+    "record_id",
+    "ok"
+  ],
+  "title": "EvalResult",
+  "type": "object"
+}

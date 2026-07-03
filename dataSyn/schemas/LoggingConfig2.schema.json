@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "json_output": {
+      "default": true,
+      "title": "Json Output",
+      "type": "boolean"
+    },
+    "level": {
+      "default": "INFO",
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "line_rate_cap_per_s": {
+      "default": 100,
+      "minimum": 1,
+      "title": "Line Rate Cap Per S",
+      "type": "integer"
+    },
+    "redact_pii": {
+      "default": true,
+      "title": "Redact Pii",
+      "type": "boolean"
+    },
+    "redact_secrets": {
+      "default": true,
+      "title": "Redact Secrets",
+      "type": "boolean"
+    }
+  },
+  "title": "LoggingConfig2",
+  "type": "object"
+}

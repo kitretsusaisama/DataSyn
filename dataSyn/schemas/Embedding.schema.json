@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "A single record's embedding. L2-normalized.",
+  "properties": {
+    "dim": {
+      "maximum": 8192,
+      "minimum": 8,
+      "title": "Dim",
+      "type": "integer"
+    },
+    "l2_norm": {
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "L2 Norm",
+      "type": "number"
+    },
+    "model_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Model Id",
+      "type": "string"
+    },
+    "vector": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 8192,
+      "minItems": 8,
+      "title": "Vector",
+      "type": "array"
+    }
+  },
+  "required": [
+    "vector",
+    "model_id",
+    "dim",
+    "l2_norm"
+  ],
+  "title": "Embedding",
+  "type": "object"
+}

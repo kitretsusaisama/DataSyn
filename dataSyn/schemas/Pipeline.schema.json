@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "PipelineStep": {
+      "additionalProperties": false,
+      "description": "A single step in the pipeline DAG.",
+      "properties": {
+        "cacheable": {
+          "default": true,
+          "title": "Cacheable",
+          "type": "boolean"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Depends On",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/PipelineStepKind"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "retry": {
+          "default": 0,
+          "maximum": 16,
+          "minimum": 0,
+          "title": "Retry",
+          "type": "integer"
+        },
+        "timeout_s": {
+          "default": 60,
+          "maximum": 3600,
+          "minimum": 1,
+          "title": "Timeout S",
+          "type": "integer"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "PipelineStep",
+      "type": "object"
+    },
+    "PipelineStepKind": {
+      "additionalProperties": false,
+      "description": "The kind of a pipeline step. Determines which stage function runs.",
+      "properties": {
+        "value": {
+          "enum": [
+            "answer",
+            "critique",
+            "debate",
+            "verifier",
+            "dedup",
+            "difficulty",
+            "audit",
+            "custom"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "PipelineStepKind",
+      "type": "object"
+    },
+    "RunBudget": {
+      "additionalProperties": false,
+      "description": "Budgets for a single pipeline / agent run. Kill-switch when any is hit.",
+      "properties": {
+        "max_cost_usd": {
+          "default": 10.0,
+          "minimum": 0.0,
+          "title": "Max Cost Usd",
+          "type": "number"
+        },
+        "max_steps": {
+          "default": 64,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "default": 200000,
+          "minimum": 1,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "max_wallclock_s": {
+          "default": 3600,
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Max Wallclock S",
+          "type": "integer"
+        }
+      },
+      "title": "RunBudget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A typed pipeline DAG. The runtime walks this with topological sort.",
+  "properties": {
+    "budget": {
+      "$ref": "#/$defs/RunBudget"
+    },
+    "name": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/PipelineStep"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "steps"
+  ],
+  "title": "Pipeline",
+  "type": "object"
+}

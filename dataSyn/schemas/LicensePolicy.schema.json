@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "The license allowlist / denylist enforced at load time.",
+  "properties": {
+    "allowlist": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Allowlist",
+      "type": "array"
+    },
+    "denied_flags": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Denied Flags",
+      "type": "array"
+    },
+    "per_dataset_overrides": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "maxProperties": 64,
+      "title": "Per Dataset Overrides",
+      "type": "object"
+    }
+  },
+  "title": "LicensePolicy",
+  "type": "object"
+}

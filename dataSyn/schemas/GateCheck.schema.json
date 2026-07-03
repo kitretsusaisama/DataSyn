@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "description": "A single check in the release gate.",
+  "properties": {
+    "comparator": {
+      "enum": [
+        ">=",
+        "<=",
+        "==",
+        ">",
+        "<"
+      ],
+      "title": "Comparator",
+      "type": "string"
+    },
+    "detail": {
+      "default": "",
+      "title": "Detail",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "observed": {
+      "title": "Observed",
+      "type": "number"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "threshold": {
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "required": [
+    "name",
+    "ok",
+    "observed",
+    "threshold",
+    "comparator"
+  ],
+  "title": "GateCheck",
+  "type": "object"
+}

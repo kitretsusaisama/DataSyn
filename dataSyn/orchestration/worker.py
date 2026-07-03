@@ -16,15 +16,17 @@ import random
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
-from dataSyn.control_plane import ControlPoller, ShouldStop
+from dataSyn.control_plane import ControlPoller, ShutdownEvent, ShouldStop
 from dataSyn.eval.layers import DedupIndex, l2_dedup
 from dataSyn.ids import record_id
 from dataSyn.journal import LocalJournal, make_entry
 from dataSyn.logging import get_logger
-from dataSyn.orchestration.checkpoints import LocalCheckpoint
+from dataSyn.orchestration.checkpoints import Checkpoint, LocalCheckpoint
 from dataSyn.orchestration.manifest import Manifest
+from dataSyn.orchestration.registry import WorkerRegistry
 from dataSyn.selftest import all_ok, run_self_test
 from dataSyn.storage.base import Storage
 from dataSyn.utils.time import now_iso
@@ -126,6 +128,19 @@ class WorkerResult:
     records_dedup_dropped: int = 0
     records_validation_failed: int = 0
     batch_ids: list[str] = None  # type: ignore[assignment]
+    # Set when run_smoke could not write the optional --output JSONL artifact.
+    # Records are still in storage + journal; only the convenience file failed.
+    jsonl_failed: bool = False
+    # Aggregate time spent in PAUSE (seconds) over the run.
+    paused_seconds: float = 0.0
+    # True iff the worker exited because of a DRAIN or SIGINT/SIGTERM
+    # (cooperative shutdown), not because the target was met and batches
+    # ran out.
+    drained: bool = False
+    # True iff a SIGINT/SIGTERM handler set the ShutdownEvent. Distinct
+    # from drained because a programmatic DRAIN via `dataSyn control drain`
+    # will leave signaled=False.
+    signaled: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -135,6 +150,10 @@ class WorkerResult:
             "records_dedup_dropped": self.records_dedup_dropped,
             "records_validation_failed": self.records_validation_failed,
             "batch_ids": list(self.batch_ids or []),
+            "jsonl_failed": self.jsonl_failed,
+            "paused_seconds": round(self.paused_seconds, 3),
+            "drained": self.drained,
+            "signaled": self.signaled,
         }
 
 
@@ -144,7 +163,7 @@ def _emit_record(template: dict[str, Any], *, idx: int) -> dict[str, Any]:
     The smoke run loops a small template set many times. To keep the dedup
     index honest (records must be textually distinct to pass L2), we inject a
     unique per-iteration nonce suffix into the primary text field. Phase 1+
-    real-model workers will not need this hack — their outputs are already
+    real-model workers will not need this hack --- their outputs are already
     non-deterministic.
     """
     rec_type = template["type"]
@@ -191,6 +210,47 @@ def _emit_record(template: dict[str, Any], *, idx: int) -> dict[str, Any]:
     return base
 
 
+
+def real_emit_record(template: dict[str, Any], *, idx: int) -> list[dict[str, Any]]:
+    """Build verified records from a template using the real pipeline.
+
+    The template carries the question/instruction; the pipeline generates
+    multi-model answers, runs the critic, and verifies each. Returns a
+    list (potentially empty if all answers are dropped) of record dicts
+    in the canonical shape.
+    """
+    from dataSyn.config_models import AppConfig2
+    from dataSyn.models.pool import ModelPool
+    from dataSyn.pipeline.orchestrator import orchestrate
+    try:
+        cfg = AppConfig2()
+    except Exception:
+        cfg = None
+    question = (
+        str(template.get("instruction") or template.get("question")
+            or template.get("problem") or template.get("task") or "")
+    )
+    if not question:
+        return []
+    answer_models = (cfg.models.answer if cfg else ["qwen2.5-3b-instruct"])
+    critic = (cfg.models.critic[0] if cfg and cfg.models.critic else "phi-3.5-mini-instruct")
+    pool = ModelPool(max_size=2)
+    try:
+        return orchestrate(
+            question,
+            answer_models=answer_models,
+            critic_model=critic,
+            pool=pool,
+            seed=idx,
+            batch_id=template.get("_batch_id", ""),
+            manifest_revision=template.get("_manifest_revision", 0),
+            min_answer_chars=cfg.validation.min_answer_chars if cfg else 20,
+            max_repeat_ngram=cfg.validation.max_repeat_ngram if cfg else 3,
+            license_allowlist=cfg.release.license_allowlist if cfg else None,
+        )
+    finally:
+        pool.shutdown()
+
 def run_worker(
     storage: Storage,
     *,
@@ -198,12 +258,16 @@ def run_worker(
     journal: LocalJournal | None = None,
     checkpoint: LocalCheckpoint | None = None,
     poller: ControlPoller | None = None,
+    shutdown: ShutdownEvent | None = None,
+    registry: WorkerRegistry | None = None,
     templates: list[dict[str, Any]] | None = None,
     self_test: bool = True,
     target_records: int | None = None,
+    heartbeat_interval_s: float = 30.0,
     on_record: Callable[[dict[str, Any]], None] | None = None,
+    emit_records_collector: list[dict[str, Any]] | None = None,
 ) -> WorkerResult:
-    """Run a single worker through its lifecycle: self-test → claim → emit → complete."""
+    """Run a single worker through its lifecycle: self-test, claim, emit, complete."""
     result = WorkerResult(worker_id=worker_id, batch_ids=[])
 
     if self_test:
@@ -214,7 +278,12 @@ def run_worker(
 
     journal = journal or LocalJournal(f".dataSyn/{worker_id}.journal")
     checkpoint = checkpoint or LocalCheckpoint(f".dataSyn/{worker_id}.checkpoint.json")
-    poller = poller or ControlPoller(storage)
+    # Default poll interval: 0.5s for PAUSE, so SIGINT/control PAUSE is
+    # felt within ~1 record. Operators can override by passing a custom
+    # poller (Phase 1+ multi-model workers may want a longer interval).
+    poller = poller or ControlPoller(storage, poll_interval_s=0.5, shutdown=shutdown)
+    shutdown = shutdown or ShutdownEvent()
+    registry = registry or WorkerRegistry(storage)
     templates = templates or SMOKE_TEMPLATES
 
     manifest = Manifest(storage)
@@ -224,42 +293,144 @@ def run_worker(
 
     ckpt = checkpoint.load(worker_id)
 
+    # Register with the live-worker registry. try/finally guarantees we
+    # unregister even on DRAIN, signal, or unhandled exception.
+    registry.register(worker_id)
+    try:
+        _run_loop(
+            storage=storage,
+            worker_id=worker_id,
+            result=result,
+            poller=poller,
+            shutdown=shutdown,
+            registry=registry,
+            manifest=manifest,
+            journal=journal,
+            checkpoint=checkpoint,
+            ckpt=ckpt,
+            dedup=dedup,
+            templates=templates,
+            target_records=target_records,
+            heartbeat_interval_s=heartbeat_interval_s,
+            on_record=on_record,
+            emit_records_collector=emit_records_collector,
+        )
+    finally:
+        if shutdown.is_set():
+            result.signaled = True
+        # `drained` is set inside the inner loop when DRAIN or signal is
+        # honored; we never set it here so a normal "ran out of work"
+        # exit leaves drained=False.
+        registry.unregister(worker_id)
+    return result
+
+
+def _run_loop(
+    *,
+    storage: Storage,
+    worker_id: str,
+    result: WorkerResult,
+    poller: ControlPoller,
+    shutdown: ShutdownEvent,
+    registry: WorkerRegistry,
+    manifest: Manifest,
+    journal: LocalJournal,
+    checkpoint: LocalCheckpoint,
+    ckpt: Checkpoint,
+    dedup: DedupIndex,
+    templates: list[dict[str, Any]],
+    target_records: int | None,
+    heartbeat_interval_s: float,
+    on_record: Callable[[dict[str, Any]], None] | None,
+    emit_records_collector: list[dict[str, Any]] | None,
+) -> None:
+    """Inner loop. Extracted from run_worker so the outer try/finally
+    always runs unregister, even on DRAIN / signal / unhandled error.
+
+    PAUSE waits on the ShutdownEvent so SIGTERM interrupts a long pause
+    within the same 0.5s tick. The registry heartbeat is throttled to
+    `heartbeat_interval_s` (default 30s) so the cost is negligible.
+    """
+    import time
+
+    last_heartbeat_at = 0.0
+    current_batch_for_registry = ""
+
+    def _maybe_heartbeat() -> None:
+        nonlocal last_heartbeat_at
+        now_m = time.monotonic()
+        if (now_m - last_heartbeat_at) < heartbeat_interval_s:
+            return
+        last_heartbeat_at = now_m
+        try:
+            registry.heartbeat(
+                worker_id,
+                current_batch=current_batch_for_registry,
+                records_done=ckpt.records_done_total,
+                records_emitted=result.records_emitted,
+            )
+        except Exception as e:  # noqa: BLE001 - registry is best-effort
+            log.warning("worker.registry_heartbeat_failed", extra={"error": str(e)})
+
     while True:
         stop = poller.check()
         if stop == ShouldStop.DRAIN:
-            log.info("worker.drain", extra={"worker_id": worker_id})
-            break
+            result.drained = True
+            log.info("worker.drain", extra={"worker_id": worker_id, "signaled": shutdown.is_set()})
+            return
         if stop == ShouldStop.PAUSE:
             log.info("worker.paused", extra={"worker_id": worker_id})
-            import time
-            time.sleep(poller._poll_interval_s)
+            paused_start = time.monotonic()
+            # Wait for the pause to lift OR for a signal. The 0.5s tick
+            # is the poller's own poll interval; we re-check after each tick.
+            while poller.check() == ShouldStop.PAUSE:
+                if shutdown.wait(timeout=poller._poll_interval_s):
+                    result.drained = True
+                    result.signaled = True
+                    result.paused_seconds += time.monotonic() - paused_start
+                    log.info("worker.drain", extra={"worker_id": worker_id, "signaled": True})
+                    return
+                _maybe_heartbeat()
+            result.paused_seconds += time.monotonic() - paused_start
             poller.invalidate()
             continue
 
         if target_records is not None and result.records_emitted >= target_records:
-            break
+            return
 
         batch = manifest.claim(worker_id, lease_s=1800)
         if batch is None:
             log.info("worker.no_batches", extra={"worker_id": worker_id})
-            break
+            return
         result.batches_claimed += 1
         result.batch_ids.append(batch.id)
         log.info("worker.claimed", extra={"batch_id": batch.id, "worker_id": worker_id})
+        current_batch_for_registry = batch.id
+        _maybe_heartbeat()
 
         records_total = len(templates)
         records_done = 0
+        stopped_in_batch = False
         for idx, tpl in enumerate(templates):
             if target_records is not None and result.records_emitted >= target_records:
-                break
+                return
             ckpt.current_batch = batch.id
             ckpt.within_batch_index = idx
             checkpoint.save(ckpt)
 
             stop = poller.check()
-            if stop in (ShouldStop.DRAIN, ShouldStop.PAUSE):
+            if stop == ShouldStop.DRAIN:
+                result.drained = True
                 log.info("worker.stop_in_batch", extra={"state": stop.value, "batch_id": batch.id})
+                return
+            if stop == ShouldStop.PAUSE:
+                # Break the inner for-loop so the outer while re-enters
+                # the PAUSE branch (which idles until lift). Returning
+                # here would exit the worker entirely.
+                log.info("worker.stop_in_batch", extra={"state": stop.value, "batch_id": batch.id})
+                stopped_in_batch = True
                 break
+            _maybe_heartbeat()
 
             record = _emit_record(tpl, idx=idx)
             validation = validate_record(record)
@@ -267,6 +438,8 @@ def run_worker(
                 result.records_validation_failed += 1
                 log.warning("worker.validation_failed", extra={"record_id": record["id"], "reasons": validation.reasons})
                 continue
+            record["_validated"] = True
+            record["_eval_layer"] = "L1+L2"
 
             l2 = l2_dedup(record, dedup, text_field=_default_text_field(record["type"]))
             if not l2.ok:
@@ -287,11 +460,18 @@ def run_worker(
             ckpt.records_done_total += 1
             if on_record is not None:
                 on_record(record)
+            if emit_records_collector is not None:
+                emit_records_collector.append(record)
 
-        # Drive CLAIMED -> RUNNING -> DONE so FSM is happy.
-        manifest.heartbeat(batch.id, lease_s=1800, records_done=records_done)
-        manifest.complete(batch.id, records_total=records_total, records_done=records_done)
-        log.info("worker.batch_done", extra={"batch_id": batch.id, "records_done": records_done, "records_total": records_total})
+        if stopped_in_batch:
+            # Leave the batch in CLAIMED/RUNNING so the outer loop can
+            # resume it (or another worker can reclaim after lease expiry).
+            manifest.heartbeat(batch.id, lease_s=1800, records_done=records_done)
+        else:
+            # Drive CLAIMED -> RUNNING -> DONE so FSM is happy.
+            manifest.heartbeat(batch.id, lease_s=1800, records_done=records_done)
+            manifest.complete(batch.id, records_total=records_total, records_done=records_done)
+            log.info("worker.batch_done", extra={"batch_id": batch.id, "records_done": records_done, "records_total": records_total})
 
     log.info(
         "worker.summary",
@@ -300,9 +480,11 @@ def run_worker(
             "records_emitted": result.records_emitted,
             "records_dedup_dropped": result.records_dedup_dropped,
             "records_validation_failed": result.records_validation_failed,
+            "paused_seconds": round(result.paused_seconds, 3),
+            "drained": result.drained,
+            "signaled": result.signaled,
         },
     )
-    return result
 
 
 def _default_text_field(record_type: str) -> str:
@@ -322,34 +504,63 @@ def run_smoke(
     worker_id: str = "smoke",
     n_records: int = 50,
     batch_size: int = 10,
+    output_path: str | Path | None = None,
+    shutdown: ShutdownEvent | None = None,
 ) -> WorkerResult:
     """Phase 0+ smoke: emit exactly n_records deterministically (seeded RNG).
 
     Adds ceil(n_records / batch_size) batches to the manifest up front so the
-    worker can claim them in order and stop as soon as target is met.
+    worker can claim them in order and stop as soon as target is met. If
+    `output_path` is provided, every record that the worker successfully
+    writes is also appended to a JSONL file at that path. This is what makes
+    the README quickstart `audit bias --input audit/smoke.jsonl` step work.
     """
     rng = random.Random(42)
     pool: list[dict[str, Any]] = []
     for _ in range(n_records):
         pool.append(rng.choice(SMOKE_TEMPLATES))
 
-    # Pre-populate the manifest with the right number of batches. Use
-    # the storage's manifest so the worker sees them on its first claim.
+    # Pre-populate the manifest with the right number of batches.
     manifest = Manifest(storage)
     snap = manifest.read()
     if not snap.batches:
         manifest.initialize()
-    # Always add enough fresh batches for this smoke run.
     n_batches = (n_records + batch_size - 1) // batch_size
     manifest.add_batches(n_batches)
 
-    return run_worker(
+    collector: list[dict[str, Any]] = []
+    result = run_worker(
         storage,
         worker_id=worker_id,
         templates=pool,
         self_test=True,
         target_records=n_records,
+        emit_records_collector=collector,
+        shutdown=shutdown,
     )
+
+    if output_path is not None:
+        # The JSONL is a convenience artifact for the audit CLI. By the time
+        # we get here the records are already journaled and in storage, so a
+        # failure to materialize the JSONL (bad path, permission denied, etc.)
+        # is a soft failure: warn, set result.jsonl_failed so callers can see
+        # it, and still return the result so the worker exits rc=0.
+        out = Path(output_path)
+        try:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with out.open("w", encoding="utf-8") as f:
+                for rec in collector:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except OSError as e:
+            log.warning(
+                "worker.smoke_jsonl_failed",
+                extra={"path": str(out), "error": str(e), "error_type": type(e).__name__},
+            )
+            result.jsonl_failed = True
+            return result
+        log.info("worker.smoke_wrote_jsonl", extra={"path": str(out), "records": len(collector)})
+
+    return result
 
 
 __all__ = [
@@ -358,3 +569,5 @@ __all__ = [
     "run_smoke",
     "run_worker",
 ]
+
+

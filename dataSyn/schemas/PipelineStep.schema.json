@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "PipelineStepKind": {
+      "additionalProperties": false,
+      "description": "The kind of a pipeline step. Determines which stage function runs.",
+      "properties": {
+        "value": {
+          "enum": [
+            "answer",
+            "critique",
+            "debate",
+            "verifier",
+            "dedup",
+            "difficulty",
+            "audit",
+            "custom"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "PipelineStepKind",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A single step in the pipeline DAG.",
+  "properties": {
+    "cacheable": {
+      "default": true,
+      "title": "Cacheable",
+      "type": "boolean"
+    },
+    "depends_on": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Depends On",
+      "type": "array"
+    },
+    "kind": {
+      "$ref": "#/$defs/PipelineStepKind"
+    },
+    "model_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Id"
+    },
+    "name": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "retry": {
+      "default": 0,
+      "maximum": 16,
+      "minimum": 0,
+      "title": "Retry",
+      "type": "integer"
+    },
+    "timeout_s": {
+      "default": 60,
+      "maximum": 3600,
+      "minimum": 1,
+      "title": "Timeout S",
+      "type": "integer"
+    },
+    "when": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "When"
+    }
+  },
+  "required": [
+    "name",
+    "kind"
+  ],
+  "title": "PipelineStep",
+  "type": "object"
+}

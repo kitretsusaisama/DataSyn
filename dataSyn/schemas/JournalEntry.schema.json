@@ -1,0 +1,68 @@
+{
+  "additionalProperties": false,
+  "description": "Strict schema for a journal entry. See ``dataSyn.journal.JournalEntry``.\n\n``extra='forbid'`` ensures the on-disk JSON never accumulates stale\nfields; ``frozen=True`` ensures the journal's append-only contract is\npreserved end-to-end.",
+  "properties": {
+    "attempt": {
+      "maximum": 65536,
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "batch_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "payload_hash": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Payload Hash",
+      "type": "string"
+    },
+    "record_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "written",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "ts": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Ts",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts",
+    "record_id",
+    "batch_id",
+    "attempt",
+    "payload_hash",
+    "status"
+  ],
+  "title": "JournalEntry",
+  "type": "object"
+}

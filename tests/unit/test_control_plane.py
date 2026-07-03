@@ -74,3 +74,41 @@ def test_poller_caches_within_interval() -> None:
     assert p.check() == ShouldStop.CONTINUE
     p.invalidate()
     assert p.check() == ShouldStop.PAUSE
+
+
+def test_shutdown_event_returns_drain() -> None:
+    """ShutdownEvent set -> check() returns DRAIN regardless of stored state."""
+    from dataSyn.control_plane import ShutdownEvent
+
+    s = FakeStorage()
+    shutdown = ShutdownEvent()
+    p = ControlPoller(s, poll_interval_s=0.01, shutdown=shutdown)
+    assert p.check() == ShouldStop.CONTINUE
+    shutdown.set(reason="manual")
+    assert p.check() == ShouldStop.DRAIN
+
+
+def test_shutdown_event_overrides_pause() -> None:
+    """Even when stored state is PAUSE, a set ShutdownEvent returns DRAIN."""
+    from dataSyn.control_plane import ShutdownEvent
+
+    s = FakeStorage()
+    set_state(s, ControlState.PAUSE, updated_by="t")
+    shutdown = ShutdownEvent()
+    p = ControlPoller(s, poll_interval_s=0.01, shutdown=shutdown)
+    p.invalidate()
+    assert p.check() == ShouldStop.PAUSE
+    shutdown.set(reason="sigterm")
+    assert p.check() == ShouldStop.DRAIN
+
+
+def test_shutdown_event_records_reason() -> None:
+    from dataSyn.control_plane import ShutdownEvent
+
+    e = ShutdownEvent()
+    assert e.reason == ""
+    e.set(reason="SIGTERM")
+    assert e.reason == "SIGTERM"
+    # Idempotent: a second set() with a different reason does not overwrite.
+    e.set(reason="SIGINT")
+    assert e.reason == "SIGTERM"

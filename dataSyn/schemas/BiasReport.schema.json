@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "description": "Audit output. The bias CLI emits one of these.",
+  "properties": {
+    "cadence": {
+      "enum": [
+        "weekly",
+        "nightly",
+        "on_release",
+        "adhoc"
+      ],
+      "title": "Cadence",
+      "type": "string"
+    },
+    "coverage_cvm": {
+      "minimum": 0.0,
+      "title": "Coverage Cvm",
+      "type": "number"
+    },
+    "difficulty_kappa": {
+      "minimum": 0.0,
+      "title": "Difficulty Kappa",
+      "type": "number"
+    },
+    "findings": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Findings",
+      "type": "array"
+    },
+    "length_drift": {
+      "minimum": 0.0,
+      "title": "Length Drift",
+      "type": "number"
+    },
+    "model_entropy": {
+      "minimum": 0.0,
+      "title": "Model Entropy",
+      "type": "number"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "records_analyzed": {
+      "minimum": 0,
+      "title": "Records Analyzed",
+      "type": "integer"
+    },
+    "refusal_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Refusal Rate",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cadence",
+    "records_analyzed",
+    "coverage_cvm",
+    "model_entropy",
+    "refusal_rate",
+    "length_drift",
+    "difficulty_kappa",
+    "ok"
+  ],
+  "title": "BiasReport",
+  "type": "object"
+}

@@ -1,0 +1,66 @@
+groups:
+  - name: dataSyn-alerts
+    interval: 30s
+    rules:
+      - alert: datasyn_circuit_open
+        expr: max by (name) (datasyn_circuit_state) == 1
+        for: 2m
+        labels:
+          severity: high
+        annotations:
+          summary: "Circuit breaker {{ $labels.name }} open > 2m"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#circuit_open"
+
+      - alert: datasyn_poisoned_batch
+        expr: increase(datasyn_poisoned_batches_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: high
+        annotations:
+          summary: "A batch entered POISONED state"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#poisoned_batch"
+
+      - alert: datasyn_cost_overrun
+        expr: sum by (model) (datasyn_cost_usd_total) > 80
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "Cost for model {{ $labels.model }} > 80 USD"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#cost_overrun"
+
+      - alert: datasyn_dedup_cluster_blowup
+        expr: max(datasyn_dedup_cluster_size) > 100000
+        for: 10m
+        labels:
+          severity: medium
+        annotations:
+          summary: "A single dedup cluster has > 100k members"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#dedup_cluster_blowup"
+
+      - alert: datasyn_eval_regression
+        expr: datasyn_eval_lift_suites < 2
+        for: 30m
+        labels:
+          severity: high
+        annotations:
+          summary: "Eval lift dropped below the minimum suites threshold"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#eval_regression"
+
+      - alert: datasyn_gc_pause_high
+        expr: histogram_quantile(0.99, sum by (le) (rate(datasyn_gc_pause_seconds_bucket[5m]))) > 2
+        for: 5m
+        labels:
+          severity: medium
+        annotations:
+          summary: "p99 GC pause > 2s"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#gc_pause"
+
+      - alert: datasyn_otel_export_failure
+        expr: rate(datasyn_otel_export_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: medium
+        annotations:
+          summary: "OTel exporter failing"
+          runbook: "https://github.com/anomalyco/dataSyn/blob/main/docs/RUNBOOK.md#otel_export_failure"

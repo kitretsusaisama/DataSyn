@@ -1,0 +1,701 @@
+{
+  "$defs": {
+    "AgentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "api_bearer_token_secret": {
+          "default": "api.bearer_token",
+          "title": "Api Bearer Token Secret",
+          "type": "string"
+        },
+        "max_steps": {
+          "default": 32,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "planner_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planner Endpoint"
+        },
+        "planner_model_id": {
+          "default": "qwen2.5-3b-instruct",
+          "title": "Planner Model Id",
+          "type": "string"
+        },
+        "sandbox_dir": {
+          "default": ".dataSyn/sandbox",
+          "title": "Sandbox Dir",
+          "type": "string"
+        },
+        "verifier_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verifier Endpoint"
+        },
+        "verifier_model_id": {
+          "default": "phi-3.5-mini-instruct",
+          "title": "Verifier Model Id",
+          "type": "string"
+        }
+      },
+      "title": "AgentConfig",
+      "type": "object"
+    },
+    "AuditConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "bias_cadence": {
+          "default": "weekly",
+          "enum": [
+            "weekly",
+            "nightly",
+            "on_release",
+            "adhoc"
+          ],
+          "title": "Bias Cadence",
+          "type": "string"
+        },
+        "coverage_cvm_max": {
+          "default": 0.3,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coverage Cvm Max",
+          "type": "number"
+        },
+        "difficulty_kappa_min": {
+          "default": 0.4,
+          "minimum": 0.0,
+          "title": "Difficulty Kappa Min",
+          "type": "number"
+        },
+        "drift_cadence": {
+          "default": "nightly",
+          "enum": [
+            "weekly",
+            "nightly",
+            "on_release",
+            "adhoc"
+          ],
+          "title": "Drift Cadence",
+          "type": "string"
+        },
+        "license_cadence": {
+          "default": "on_release",
+          "enum": [
+            "weekly",
+            "nightly",
+            "on_release",
+            "adhoc"
+          ],
+          "title": "License Cadence",
+          "type": "string"
+        },
+        "model_entropy_min": {
+          "default": 0.8,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Model Entropy Min",
+          "type": "number"
+        },
+        "refusal_rate_max": {
+          "default": 0.02,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Refusal Rate Max",
+          "type": "number"
+        }
+      },
+      "title": "AuditConfig",
+      "type": "object"
+    },
+    "ControlConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "poll_interval_s": {
+          "default": 5,
+          "minimum": 1,
+          "title": "Poll Interval S",
+          "type": "integer"
+        },
+        "state": {
+          "default": "RUN",
+          "enum": [
+            "RUN",
+            "PAUSE",
+            "DRAIN"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "title": "ControlConfig",
+      "type": "object"
+    },
+    "DedupConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "cluster_cap_enabled": {
+          "default": true,
+          "title": "Cluster Cap Enabled",
+          "type": "boolean"
+        },
+        "cluster_cap_min_floor": {
+          "default": 100,
+          "minimum": 1,
+          "title": "Cluster Cap Min Floor",
+          "type": "integer"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "model": {
+          "default": "sentence-transformers/all-MiniLM-L6-v2",
+          "title": "Model",
+          "type": "string"
+        },
+        "threshold": {
+          "default": 0.93,
+          "exclusiveMaximum": 1.0,
+          "minimum": 0.0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "title": "DedupConfig",
+      "type": "object"
+    },
+    "LoggingConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "json_output": {
+          "default": true,
+          "title": "Json Output",
+          "type": "boolean"
+        },
+        "level": {
+          "default": "INFO",
+          "enum": [
+            "DEBUG",
+            "INFO",
+            "WARNING",
+            "ERROR"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "line_rate_cap_per_s": {
+          "default": 100,
+          "minimum": 1,
+          "title": "Line Rate Cap Per S",
+          "type": "integer"
+        },
+        "redact_pii": {
+          "default": true,
+          "title": "Redact Pii",
+          "type": "boolean"
+        },
+        "redact_secrets": {
+          "default": true,
+          "title": "Redact Secrets",
+          "type": "boolean"
+        }
+      },
+      "title": "LoggingConfig",
+      "type": "object"
+    },
+    "ModelsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Answer",
+          "type": "array"
+        },
+        "critic": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Critic",
+          "type": "array"
+        },
+        "dtype": {
+          "default": "bfloat16",
+          "enum": [
+            "float32",
+            "float16",
+            "bfloat16"
+          ],
+          "title": "Dtype",
+          "type": "string"
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint"
+        },
+        "judge": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Judge",
+          "type": "array"
+        },
+        "max_inflight_per_model": {
+          "default": 8,
+          "maximum": 512,
+          "minimum": 1,
+          "title": "Max Inflight Per Model",
+          "type": "integer"
+        },
+        "pool_size": {
+          "default": 1,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Pool Size",
+          "type": "integer"
+        },
+        "quantize": {
+          "default": "none",
+          "enum": [
+            "none",
+            "int4",
+            "int8"
+          ],
+          "title": "Quantize",
+          "type": "string"
+        }
+      },
+      "title": "ModelsConfig",
+      "type": "object"
+    },
+    "ObservabilityConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "metrics_enabled": {
+          "default": true,
+          "title": "Metrics Enabled",
+          "type": "boolean"
+        },
+        "metrics_port": {
+          "default": 9090,
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Metrics Port",
+          "type": "integer"
+        },
+        "trace_endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trace Endpoint"
+        },
+        "trace_exporter": {
+          "default": "otlp",
+          "enum": [
+            "otlp",
+            "console",
+            "none"
+          ],
+          "title": "Trace Exporter",
+          "type": "string"
+        },
+        "trace_sample_ratio": {
+          "default": 0.1,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Trace Sample Ratio",
+          "type": "number"
+        },
+        "traces_enabled": {
+          "default": true,
+          "title": "Traces Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "ObservabilityConfig",
+      "type": "object"
+    },
+    "OrchestrationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_size": {
+          "default": 200,
+          "minimum": 1,
+          "title": "Batch Size",
+          "type": "integer"
+        },
+        "checkpoint_every": {
+          "default": 50,
+          "minimum": 1,
+          "title": "Checkpoint Every",
+          "type": "integer"
+        },
+        "journal_local_path": {
+          "default": ".dataSyn/journal.jsonl",
+          "title": "Journal Local Path",
+          "type": "string"
+        },
+        "journal_remote_prefix": {
+          "default": "journals",
+          "title": "Journal Remote Prefix",
+          "type": "string"
+        },
+        "lock_ttl_s": {
+          "default": 1800,
+          "minimum": 1,
+          "title": "Lock Ttl S",
+          "type": "integer"
+        },
+        "stale_heartbeat_s": {
+          "default": 300,
+          "minimum": 1,
+          "title": "Stale Heartbeat S",
+          "type": "integer"
+        }
+      },
+      "title": "OrchestrationConfig",
+      "type": "object"
+    },
+    "PipelineConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "debate_enabled": {
+          "default": false,
+          "title": "Debate Enabled",
+          "type": "boolean"
+        },
+        "debate_max_rounds": {
+          "default": 2,
+          "maximum": 16,
+          "minimum": 0,
+          "title": "Debate Max Rounds",
+          "type": "integer"
+        },
+        "max_new_tokens": {
+          "default": 384,
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Max New Tokens",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 42,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "steps": {
+          "items": {
+            "enum": [
+              "answer",
+              "critique",
+              "verifier"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Steps",
+          "type": "array"
+        },
+        "temperature": {
+          "default": 0.7,
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "top_p": {
+          "default": 0.95,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Top P",
+          "type": "number"
+        }
+      },
+      "title": "PipelineConfig",
+      "type": "object"
+    },
+    "ReleaseConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage_cvm_max": {
+          "default": 0.3,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coverage Cvm Max",
+          "type": "number"
+        },
+        "denied_license_flags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Denied License Flags",
+          "type": "array"
+        },
+        "dup_rate": {
+          "default": 0.05,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Dup Rate",
+          "type": "number"
+        },
+        "eval_lift_min_suites": {
+          "default": 2,
+          "maximum": 16,
+          "minimum": 0,
+          "title": "Eval Lift Min Suites",
+          "type": "integer"
+        },
+        "judge_p50_quality": {
+          "default": 4.0,
+          "maximum": 5.0,
+          "minimum": 0.0,
+          "title": "Judge P50 Quality",
+          "type": "number"
+        },
+        "license_allowlist": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "License Allowlist",
+          "type": "array"
+        },
+        "refusal_rate_max": {
+          "default": 0.02,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Refusal Rate Max",
+          "type": "number"
+        },
+        "reproducibility_tolerance": {
+          "default": 0.01,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Reproducibility Tolerance",
+          "type": "number"
+        },
+        "validator_pass_rate": {
+          "default": 0.95,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Validator Pass Rate",
+          "type": "number"
+        }
+      },
+      "title": "ReleaseConfig",
+      "type": "object"
+    },
+    "StorageConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "default": "fake",
+          "enum": [
+            "fake",
+            "local",
+            "drive",
+            "r2"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "bucket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bucket"
+        },
+        "drive_service_account_json": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drive Service Account Json"
+        },
+        "mirror": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mirror"
+        },
+        "root": {
+          "default": "dataSyn",
+          "title": "Root",
+          "type": "string"
+        }
+      },
+      "title": "StorageConfig",
+      "type": "object"
+    },
+    "ToolsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "github_allowed_ops": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Github Allowed Ops",
+          "type": "array"
+        },
+        "http_allowlist_hosts": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 128,
+          "title": "Http Allowlist Hosts",
+          "type": "array"
+        },
+        "python_use_pyodide": {
+          "default": true,
+          "title": "Python Use Pyodide",
+          "type": "boolean"
+        },
+        "search_provider": {
+          "default": "none",
+          "enum": [
+            "serper",
+            "bing",
+            "ddg",
+            "none"
+          ],
+          "title": "Search Provider",
+          "type": "string"
+        }
+      },
+      "title": "ToolsConfig",
+      "type": "object"
+    },
+    "ValidationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_repeat_ngram": {
+          "default": 3,
+          "minimum": 1,
+          "title": "Max Repeat Ngram",
+          "type": "integer"
+        },
+        "min_answer_chars": {
+          "default": 20,
+          "minimum": 1,
+          "title": "Min Answer Chars",
+          "type": "integer"
+        },
+        "reject_placeholders": {
+          "default": true,
+          "title": "Reject Placeholders",
+          "type": "boolean"
+        },
+        "schema_strict": {
+          "default": true,
+          "title": "Schema Strict",
+          "type": "boolean"
+        }
+      },
+      "title": "ValidationConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The top-level typed config view. The existing YAML loader populates this.",
+  "properties": {
+    "agent": {
+      "$ref": "#/$defs/AgentConfig"
+    },
+    "audit": {
+      "$ref": "#/$defs/AuditConfig"
+    },
+    "control": {
+      "$ref": "#/$defs/ControlConfig"
+    },
+    "dedup": {
+      "$ref": "#/$defs/DedupConfig"
+    },
+    "logging": {
+      "$ref": "#/$defs/LoggingConfig"
+    },
+    "models": {
+      "$ref": "#/$defs/ModelsConfig"
+    },
+    "observability": {
+      "$ref": "#/$defs/ObservabilityConfig"
+    },
+    "orchestration": {
+      "$ref": "#/$defs/OrchestrationConfig"
+    },
+    "pipeline": {
+      "$ref": "#/$defs/PipelineConfig"
+    },
+    "release": {
+      "$ref": "#/$defs/ReleaseConfig"
+    },
+    "storage": {
+      "$ref": "#/$defs/StorageConfig"
+    },
+    "tools": {
+      "$ref": "#/$defs/ToolsConfig"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationConfig"
+    }
+  },
+  "title": "AppConfig",
+  "type": "object"
+}

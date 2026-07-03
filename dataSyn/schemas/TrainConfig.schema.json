@@ -1,0 +1,152 @@
+{
+  "$defs": {
+    "LoraConfigDump": {
+      "additionalProperties": false,
+      "description": "Persisted PEFT LoRA config.",
+      "properties": {
+        "alpha": {
+          "maximum": 512,
+          "minimum": 1,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "bias": {
+          "default": "none",
+          "enum": [
+            "none",
+            "all",
+            "lora_only"
+          ],
+          "title": "Bias",
+          "type": "string"
+        },
+        "lora_dropout": {
+          "default": 0.05,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Lora Dropout",
+          "type": "number"
+        },
+        "r": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "R",
+          "type": "integer"
+        },
+        "target_modules": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Target Modules",
+          "type": "array"
+        },
+        "task_type": {
+          "const": "CAUSAL_LM",
+          "default": "CAUSAL_LM",
+          "title": "Task Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "r",
+        "alpha",
+        "target_modules"
+      ],
+      "title": "LoraConfigDump",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Persisted training config. Stamped into the release artifact.",
+  "properties": {
+    "base_model_sha": {
+      "maxLength": 64,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Base Model Sha",
+      "type": "string"
+    },
+    "batch_size": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Batch Size",
+      "type": "integer"
+    },
+    "data_sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Data Sha256",
+      "type": "string"
+    },
+    "grad_accum": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Grad Accum",
+      "type": "integer"
+    },
+    "learning_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Learning Rate",
+      "type": "number"
+    },
+    "lora": {
+      "$ref": "#/$defs/LoraConfigDump"
+    },
+    "max_steps": {
+      "default": -1,
+      "minimum": -1,
+      "title": "Max Steps",
+      "type": "integer"
+    },
+    "num_train_epochs": {
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Num Train Epochs",
+      "type": "integer"
+    },
+    "seed": {
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "tokenizer_sha": {
+      "maxLength": 64,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Tokenizer Sha",
+      "type": "string"
+    },
+    "warmup_ratio": {
+      "default": 0.03,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Warmup Ratio",
+      "type": "number"
+    },
+    "weight_decay": {
+      "default": 0.0,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight Decay",
+      "type": "number"
+    }
+  },
+  "required": [
+    "seed",
+    "data_sha256",
+    "base_model_sha",
+    "tokenizer_sha",
+    "lora",
+    "learning_rate",
+    "batch_size",
+    "grad_accum",
+    "num_train_epochs"
+  ],
+  "title": "TrainConfig",
+  "type": "object"
+}

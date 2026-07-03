@@ -1,0 +1,28 @@
+name: sft_v1
+version: 1
+steps:
+- name: answer
+  kind: answer
+  model_id: qwen-3b
+  timeout_s: 60
+- name: critique
+  kind: critique
+  model_id: qwen-3b
+  depends_on:
+  - answer
+  retry: 1
+- name: verifier
+  kind: verifier
+  model_id: phi-3.5
+  depends_on:
+  - critique
+  timeout_s: 30
+- name: dedup
+  kind: dedup
+  depends_on:
+  - verifier
+- name: publish
+  kind: audit
+  depends_on:
+  - dedup
+  when: verifier.confidence > 0.7 and dedup.dup_rate < 0.05

@@ -1,0 +1,60 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "debate_enabled": {
+      "default": false,
+      "title": "Debate Enabled",
+      "type": "boolean"
+    },
+    "debate_max_rounds": {
+      "default": 2,
+      "maximum": 16,
+      "minimum": 0,
+      "title": "Debate Max Rounds",
+      "type": "integer"
+    },
+    "max_new_tokens": {
+      "default": 384,
+      "maximum": 8192,
+      "minimum": 1,
+      "title": "Max New Tokens",
+      "type": "integer"
+    },
+    "seed": {
+      "default": 42,
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "enum": [
+          "answer",
+          "critique",
+          "verifier"
+        ],
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Steps",
+      "type": "array"
+    },
+    "temperature": {
+      "default": 0.7,
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Temperature",
+      "type": "number"
+    },
+    "top_p": {
+      "default": 0.95,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Top P",
+      "type": "number"
+    }
+  },
+  "title": "PipelineConfig",
+  "type": "object"
+}

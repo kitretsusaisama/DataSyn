@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "batch_size": {
+      "default": 200,
+      "minimum": 1,
+      "title": "Batch Size",
+      "type": "integer"
+    },
+    "checkpoint_every": {
+      "default": 50,
+      "minimum": 1,
+      "title": "Checkpoint Every",
+      "type": "integer"
+    },
+    "journal_local_path": {
+      "default": ".dataSyn/journal.jsonl",
+      "title": "Journal Local Path",
+      "type": "string"
+    },
+    "journal_remote_prefix": {
+      "default": "journals",
+      "title": "Journal Remote Prefix",
+      "type": "string"
+    },
+    "lock_ttl_s": {
+      "default": 1800,
+      "minimum": 1,
+      "title": "Lock Ttl S",
+      "type": "integer"
+    },
+    "stale_heartbeat_s": {
+      "default": 300,
+      "minimum": 1,
+      "title": "Stale Heartbeat S",
+      "type": "integer"
+    }
+  },
+  "title": "OrchestrationConfig",
+  "type": "object"
+}

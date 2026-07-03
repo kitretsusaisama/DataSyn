@@ -1,0 +1,72 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "coverage_cvm_max": {
+      "default": 0.3,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Coverage Cvm Max",
+      "type": "number"
+    },
+    "denied_license_flags": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Denied License Flags",
+      "type": "array"
+    },
+    "dup_rate": {
+      "default": 0.05,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Dup Rate",
+      "type": "number"
+    },
+    "eval_lift_min_suites": {
+      "default": 2,
+      "maximum": 16,
+      "minimum": 0,
+      "title": "Eval Lift Min Suites",
+      "type": "integer"
+    },
+    "judge_p50_quality": {
+      "default": 4.0,
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Judge P50 Quality",
+      "type": "number"
+    },
+    "license_allowlist": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "License Allowlist",
+      "type": "array"
+    },
+    "refusal_rate_max": {
+      "default": 0.02,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Refusal Rate Max",
+      "type": "number"
+    },
+    "reproducibility_tolerance": {
+      "default": 0.01,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Reproducibility Tolerance",
+      "type": "number"
+    },
+    "validator_pass_rate": {
+      "default": 0.95,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Validator Pass Rate",
+      "type": "number"
+    }
+  },
+  "title": "ReleaseConfig",
+  "type": "object"
+}

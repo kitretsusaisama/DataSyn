@@ -1,0 +1,77 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Answer",
+      "type": "array"
+    },
+    "critic": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Critic",
+      "type": "array"
+    },
+    "dtype": {
+      "default": "bfloat16",
+      "enum": [
+        "float32",
+        "float16",
+        "bfloat16"
+      ],
+      "title": "Dtype",
+      "type": "string"
+    },
+    "endpoint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Endpoint"
+    },
+    "judge": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Judge",
+      "type": "array"
+    },
+    "max_inflight_per_model": {
+      "default": 8,
+      "maximum": 512,
+      "minimum": 1,
+      "title": "Max Inflight Per Model",
+      "type": "integer"
+    },
+    "pool_size": {
+      "default": 1,
+      "maximum": 16,
+      "minimum": 1,
+      "title": "Pool Size",
+      "type": "integer"
+    },
+    "quantize": {
+      "default": "none",
+      "enum": [
+        "none",
+        "int4",
+        "int8"
+      ],
+      "title": "Quantize",
+      "type": "string"
+    }
+  },
+  "title": "ModelsConfig",
+  "type": "object"
+}

@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bias_cadence": {
+      "default": "weekly",
+      "enum": [
+        "weekly",
+        "nightly",
+        "on_release",
+        "adhoc"
+      ],
+      "title": "Bias Cadence",
+      "type": "string"
+    },
+    "coverage_cvm_max": {
+      "default": 0.3,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Coverage Cvm Max",
+      "type": "number"
+    },
+    "difficulty_kappa_min": {
+      "default": 0.4,
+      "minimum": 0.0,
+      "title": "Difficulty Kappa Min",
+      "type": "number"
+    },
+    "drift_cadence": {
+      "default": "nightly",
+      "enum": [
+        "weekly",
+        "nightly",
+        "on_release",
+        "adhoc"
+      ],
+      "title": "Drift Cadence",
+      "type": "string"
+    },
+    "license_cadence": {
+      "default": "on_release",
+      "enum": [
+        "weekly",
+        "nightly",
+        "on_release",
+        "adhoc"
+      ],
+      "title": "License Cadence",
+      "type": "string"
+    },
+    "model_entropy_min": {
+      "default": 0.8,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Model Entropy Min",
+      "type": "number"
+    },
+    "refusal_rate_max": {
+      "default": 0.02,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Refusal Rate Max",
+      "type": "number"
+    }
+  },
+  "title": "AuditConfig",
+  "type": "object"
+}

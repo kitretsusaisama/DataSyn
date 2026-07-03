@@ -1,0 +1,10 @@
+name: dedup_v1
+version: 1
+steps:
+- name: sweep
+  kind: dedup
+- name: publish
+  kind: audit
+  depends_on:
+  - sweep
+  when: sweep.duplicates > 0

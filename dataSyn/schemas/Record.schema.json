@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "License": {
+      "additionalProperties": false,
+      "description": "License tag for a record. Enforced at load time by ``dataSyn.license``.",
+      "properties": {
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Flags",
+          "type": "array"
+        },
+        "source": {
+          "default": "model",
+          "maxLength": 64,
+          "title": "Source",
+          "type": "string"
+        },
+        "spdx_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Spdx Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spdx_id"
+      ],
+      "title": "License",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance for a generated record. Stamped at generation time.\n\nCaptures every input that contributed to the record so it can be\nreproduced: model revision, prompt template, seed, batch, manifest.",
+      "properties": {
+        "batch_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "manifest_revision": {
+          "minimum": 0,
+          "title": "Manifest Revision",
+          "type": "integer"
+        },
+        "model_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_revision": {
+          "maxLength": 64,
+          "minLength": 40,
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "prompt_template_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Prompt Template Id",
+          "type": "string"
+        },
+        "prompt_template_sha": {
+          "maxLength": 64,
+          "minLength": 40,
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Prompt Template Sha",
+          "type": "string"
+        },
+        "seed": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Id"
+        }
+      },
+      "required": [
+        "model_id",
+        "model_revision",
+        "prompt_template_id",
+        "prompt_template_sha",
+        "seed",
+        "batch_id",
+        "manifest_revision"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A single generated record. The unit of the dataset.\n\n``type`` is one of the canonical record kinds: ``cot``, ``sft``,\n``critique``, ``debate``, ``tool``, ``code``. ``category`` and\n``domain`` are free-form strings used by the audit pipeline for bias\ncoverage. ``question`` and ``answer`` are the user-visible fields; the\nother fields (``reasoning``, ``code``, etc.) are optional and only\npopulated for the matching record type.",
+  "properties": {
+    "answer": {
+      "minLength": 1,
+      "title": "Answer",
+      "type": "string"
+    },
+    "category": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+    },
+    "code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Code"
+    },
+    "created_at": {
+      "maxLength": 40,
+      "minLength": 20,
+      "title": "Created At",
+      "type": "string"
+    },
+    "difficulty": {
+      "default": "medium",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "domain": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Domain",
+      "type": "string"
+    },
+    "id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "pattern": "^[a-z]+_[0-9a-f]{8,64}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "license": {
+      "$ref": "#/$defs/License"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "reasoning": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reasoning"
+    },
+    "schema_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source_models": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Source Models",
+      "type": "array"
+    },
+    "type": {
+      "enum": [
+        "cot",
+        "sft",
+        "critique",
+        "debate",
+        "tool",
+        "code"
+      ],
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "category",
+    "domain",
+    "question",
+    "answer",
+    "provenance",
+    "license",
+    "created_at"
+  ],
+  "title": "Record",
+  "type": "object"
+}

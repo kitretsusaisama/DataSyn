@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "description": "The verifier's per-claim verdict.",
+  "properties": {
+    "claim": {
+      "title": "Claim",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "type": "string"
+    },
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "supported": {
+      "title": "Supported",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "claim",
+    "evidence",
+    "supported",
+    "confidence"
+  ],
+  "title": "Verdict",
+  "type": "object"
+}

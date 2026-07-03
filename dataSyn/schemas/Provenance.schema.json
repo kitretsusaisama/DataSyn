@@ -1,0 +1,72 @@
+{
+  "additionalProperties": false,
+  "description": "Provenance for a generated record. Stamped at generation time.\n\nCaptures every input that contributed to the record so it can be\nreproduced: model revision, prompt template, seed, batch, manifest.",
+  "properties": {
+    "batch_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "manifest_revision": {
+      "minimum": 0,
+      "title": "Manifest Revision",
+      "type": "integer"
+    },
+    "model_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Model Id",
+      "type": "string"
+    },
+    "model_revision": {
+      "maxLength": 64,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "prompt_template_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Prompt Template Id",
+      "type": "string"
+    },
+    "prompt_template_sha": {
+      "maxLength": 64,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Prompt Template Sha",
+      "type": "string"
+    },
+    "seed": {
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "span_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Span Id"
+    }
+  },
+  "required": [
+    "model_id",
+    "model_revision",
+    "prompt_template_id",
+    "prompt_template_sha",
+    "seed",
+    "batch_id",
+    "manifest_revision"
+  ],
+  "title": "Provenance",
+  "type": "object"
+}

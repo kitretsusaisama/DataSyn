@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "description": "A read result from a storage backend. Adds metadata to the bare-bytes API.\n\n``etag`` and ``version`` are the CAS primitives; ``size`` and\n``last_modified`` are returned by all backends; ``content_type`` and\n``metadata`` are set by ``put_with_metadata``.",
+  "properties": {
+    "content_type": {
+      "default": "application/octet-stream",
+      "title": "Content Type",
+      "type": "string"
+    },
+    "data": {
+      "format": "base64url",
+      "title": "Data",
+      "type": "string"
+    },
+    "etag": {
+      "default": "",
+      "title": "Etag",
+      "type": "string"
+    },
+    "key": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Key",
+      "type": "string"
+    },
+    "last_modified": {
+      "default": "",
+      "title": "Last Modified",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 64,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "size": {
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    },
+    "version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "key",
+    "data",
+    "size"
+  ],
+  "title": "StorageObject",
+  "type": "object"
+}

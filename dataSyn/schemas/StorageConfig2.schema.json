@@ -1,0 +1,59 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "backend": {
+      "default": "fake",
+      "enum": [
+        "fake",
+        "local",
+        "drive",
+        "r2"
+      ],
+      "title": "Backend",
+      "type": "string"
+    },
+    "bucket": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bucket"
+    },
+    "drive_service_account_json": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Drive Service Account Json"
+    },
+    "mirror": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mirror"
+    },
+    "root": {
+      "default": "dataSyn",
+      "title": "Root",
+      "type": "string"
+    }
+  },
+  "title": "StorageConfig2",
+  "type": "object"
+}

@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "github_allowed_ops": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Github Allowed Ops",
+      "type": "array"
+    },
+    "http_allowlist_hosts": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 128,
+      "title": "Http Allowlist Hosts",
+      "type": "array"
+    },
+    "python_use_pyodide": {
+      "default": true,
+      "title": "Python Use Pyodide",
+      "type": "boolean"
+    },
+    "search_provider": {
+      "default": "none",
+      "enum": [
+        "serper",
+        "bing",
+        "ddg",
+        "none"
+      ],
+      "title": "Search Provider",
+      "type": "string"
+    }
+  },
+  "title": "ToolsConfig",
+  "type": "object"
+}

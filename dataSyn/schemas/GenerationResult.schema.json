@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "description": "Result of a single ``models.inference.generate`` call.",
+  "properties": {
+    "cost_usd": {
+      "default": 0.0,
+      "minimum": 0.0,
+      "title": "Cost Usd",
+      "type": "number"
+    },
+    "finish_reason": {
+      "enum": [
+        "eos",
+        "length",
+        "circuit_open",
+        "timeout",
+        "error"
+      ],
+      "title": "Finish Reason",
+      "type": "string"
+    },
+    "latency_ms": {
+      "minimum": 0,
+      "title": "Latency Ms",
+      "type": "integer"
+    },
+    "revision_sha": {
+      "maxLength": 64,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Revision Sha",
+      "type": "string"
+    },
+    "seed": {
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "tokens_in": {
+      "minimum": 0,
+      "title": "Tokens In",
+      "type": "integer"
+    },
+    "tokens_out": {
+      "maximum": 65536,
+      "minimum": 0,
+      "title": "Tokens Out",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "text",
+    "tokens_in",
+    "tokens_out",
+    "finish_reason",
+    "seed",
+    "revision_sha",
+    "latency_ms"
+  ],
+  "title": "GenerationResult",
+  "type": "object"
+}

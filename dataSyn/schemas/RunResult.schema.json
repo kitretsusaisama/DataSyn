@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "description": "The result of an agent run.",
+  "properties": {
+    "cost_usd": {
+      "minimum": 0.0,
+      "title": "Cost Usd",
+      "type": "number"
+    },
+    "final_answer": {
+      "title": "Final Answer",
+      "type": "string"
+    },
+    "finished_reason": {
+      "enum": [
+        "ok",
+        "budget",
+        "error",
+        "circuit_open",
+        "timeout"
+      ],
+      "title": "Finished Reason",
+      "type": "string"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "run_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "steps": {
+      "minimum": 0,
+      "title": "Steps",
+      "type": "integer"
+    },
+    "tokens_used": {
+      "minimum": 0,
+      "title": "Tokens Used",
+      "type": "integer"
+    },
+    "wallclock_s": {
+      "minimum": 0.0,
+      "title": "Wallclock S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "run_id",
+    "goal",
+    "final_answer",
+    "steps",
+    "tokens_used",
+    "cost_usd",
+    "wallclock_s",
+    "finished_reason"
+  ],
+  "title": "RunResult",
+  "type": "object"
+}

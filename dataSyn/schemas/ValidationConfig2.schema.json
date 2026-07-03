@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_repeat_ngram": {
+      "default": 3,
+      "minimum": 1,
+      "title": "Max Repeat Ngram",
+      "type": "integer"
+    },
+    "min_answer_chars": {
+      "default": 20,
+      "minimum": 1,
+      "title": "Min Answer Chars",
+      "type": "integer"
+    },
+    "reject_placeholders": {
+      "default": true,
+      "title": "Reject Placeholders",
+      "type": "boolean"
+    },
+    "schema_strict": {
+      "default": true,
+      "title": "Schema Strict",
+      "type": "boolean"
+    }
+  },
+  "title": "ValidationConfig2",
+  "type": "object"
+}

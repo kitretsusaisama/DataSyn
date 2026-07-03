@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cluster_cap_enabled": {
+      "default": true,
+      "title": "Cluster Cap Enabled",
+      "type": "boolean"
+    },
+    "cluster_cap_min_floor": {
+      "default": 100,
+      "minimum": 1,
+      "title": "Cluster Cap Min Floor",
+      "type": "integer"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "model": {
+      "default": "sentence-transformers/all-MiniLM-L6-v2",
+      "title": "Model",
+      "type": "string"
+    },
+    "threshold": {
+      "default": 0.93,
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "title": "DedupConfig",
+  "type": "object"
+}

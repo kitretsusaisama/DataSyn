@@ -1,0 +1,13 @@
+name: passthrough_v1
+version: 1
+steps:
+- name: seed
+  kind: answer
+- name: double
+  kind: custom
+  depends_on:
+  - seed
+- name: publish
+  kind: audit
+  depends_on:
+  - double

@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "description": "Strict schema for a model registry entry. Mirrors the dict shape in\n``dataSyn.models.registry.REGISTRY``.",
+  "properties": {
+    "hf_repo": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Hf Repo",
+      "type": "string"
+    },
+    "license": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "License",
+      "type": "string"
+    },
+    "revision": {
+      "default": "",
+      "maxLength": 64,
+      "title": "Revision",
+      "type": "string"
+    },
+    "role": {
+      "items": {
+        "enum": [
+          "answer",
+          "critic",
+          "judge"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Role",
+      "type": "array"
+    },
+    "vram_gb": {
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Vram Gb",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "hf_repo",
+    "license",
+    "role",
+    "vram_gb"
+  ],
+  "title": "ModelEntry",
+  "type": "object"
+}

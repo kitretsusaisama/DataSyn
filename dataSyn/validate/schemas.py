@@ -149,3 +149,18 @@ def write_schemas_to_disk(target_dir: Path) -> None:
         (target_dir / f"{t}.json").write_text(
             json.dumps(schema, indent=2, ensure_ascii=False), encoding="utf-8"
         )
+
+
+# Self-materialize on import: write the 6 schema JSON files next to this
+# module so any tooling (or a wheel install) can read them from disk. We
+# previously declared these in pyproject package-data, but the files were
+# never actually generated in the repo (the directory only had .gitkeep).
+# The schemas are pure (no I/O, no timestamps) so the output is byte-stable.
+try:
+    _schemas_dir = Path(__file__).parent / "schemas"
+    write_schemas_to_disk(_schemas_dir)
+except OSError:
+    # Read-only filesystem (e.g. zip-import, locked-down venv). The schemas
+    # are still reachable via get_schema(); only the on-disk copies are
+    # absent, which is fine.
+    pass
